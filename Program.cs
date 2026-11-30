@@ -243,6 +243,8 @@ app.UseSession();
 // ═══════════════════════════════════════════════════════════════════
 app.UseAuthentication();
 
+app.UseMiddleware<ActionLoggingMiddleware>();
+
 // Глобальный перехватчик для MVC (возвращает HTML)
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
