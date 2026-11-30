@@ -1,0 +1,91 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Order
+
+@{
+    ViewData["Title"] = "Детали заказа";
+}
+
+<h1>Детали заказа</h1>
+
+<partial name="_MessagePartial" />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.OrderId</dd>
+
+        <dt class="col-sm-3">Клиент</dt>
+        <dd class="col-sm-9">@Model.Client?.FullName</dd>
+
+        <dt class="col-sm-3">Менеджер</dt>
+        <dd class="col-sm-9">@Model.Manager?.FullName</dd>
+
+        <dt class="col-sm-3">Дата</dt>
+        <dd class="col-sm-9">@Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+        <dt class="col-sm-3">Дата завершения</dt>
+        <dd class="col-sm-9">@(Model.CompletionDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</dd>
+
+        <dt class="col-sm-3">Статус</dt>
+        <dd class="col-sm-9">
+            @switch (Model.Status)
+            {
+                case OrderStatus.InProcessing:
+                    <span class="badge bg-secondary">В обработке</span>
+                    break;
+                case OrderStatus.InProduction:
+
+                    <span class="badge bg-primary">В производстве</span>
+                    break;
+                case OrderStatus.Ready:
+
+                    <span class="badge bg-success">Готов</span>
+                    break;
+                case OrderStatus.Shipped:
+
+                    <span class="badge bg-info">Отгружен</span>
+                    break;
+                case OrderStatus.Cancelled:
+
+                    <span class="badge bg-danger">Отменён</span>
+                    break;
+            }
+        </dd>
+
+        <dt class="col-sm-3">Сумма</dt>
+        <dd class="col-sm-9">@Model.TotalAmount.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">Примечания</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+
+    @if (Model.OrderMaterials != null && Model.OrderMaterials.Any())
+    {
+        <hr />
+        <h5>Использованные материалы</h5>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Материал</th>
+                    <th>Количество</th>
+                    <th>Примечание</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.OrderMaterials)
+                {
+                    <tr>
+                        <td>@item.MaterialVariant?.Name</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.Note</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.OrderId" class="btn btn-warning">Изменить</a>
+    <a asp-action="Delete" asp-route-id="@Model.OrderId" class="btn btn-danger">Удалить</a>
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>

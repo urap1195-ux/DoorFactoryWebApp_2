@@ -1,0 +1,70 @@
+﻿@model DoorFactoryWebApp.Models.Entities.MaterialVariant
+
+@{
+    ViewData["Title"] = "Детали материала";
+}
+
+<h1>Детали материала</h1>
+
+<partial name="_MessagePartial" />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Name)</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Article)</dt>
+        <dd class="col-sm-9">@Model.Article</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Specification)</dt>
+        <dd class="col-sm-9">@Model.Specification</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.MaterialTypeId)</dt>
+        <dd class="col-sm-9">@(Model.MaterialType?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Price)</dt>
+        <dd class="col-sm-9">@Model.Price.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.StockQuantity)</dt>
+        <dd class="col-sm-9">@Model.StockQuantity</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.TotalCost)</dt>
+        <dd class="col-sm-9">@Model.TotalCost.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.MinStockQuantity)</dt>
+        <dd class="col-sm-9">@(Model.MinStockQuantity?.ToString() ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SupplierId)</dt>
+        <dd class="col-sm-9">@(Model.Supplier?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.ManufacturerId)</dt>
+        <dd class="col-sm-9">@(Model.Manufacturer?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.WarehouseSectionId)</dt>
+        <dd class="col-sm-9">@(Model.WarehouseSection?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.StorageLocation)</dt>
+        <dd class="col-sm-9">@Model.StorageLocation</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.PropertiesJson)</dt>
+        <dd class="col-sm-9">
+            @if (!string.IsNullOrEmpty(Model.PropertiesJson))
+            {
+                <pre style="white-space: pre-wrap;">@Model.PropertiesJson</pre>
+            }
+            else
+            {
+                <span>-</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Notes)</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.MaterialVariantId" class="btn btn-warning">Изменить</a>
+    <a asp-action="Delete" asp-route-id="@Model.MaterialVariantId" class="btn btn-danger">Удалить</a>
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>

@@ -1,0 +1,195 @@
+﻿@model DoorFactoryWebApp.Models.ViewModels.TestingReportViewModel
+@using DoorFactoryWebApp.Models.Entities
+
+@{
+    ViewData["Title"] = "Сводный отчёт по тестированию";
+    var categories = ViewBag.Categories as IEnumerable<TestCategory> ?? Enumerable.Empty<TestCategory>();
+
+    string ExportUrl()
+    {
+        var q = new List<string>();
+        if (Model.From.HasValue) q.Add($"from={Model.From.Value:yyyy-MM-dd}");
+        if (Model.To.HasValue) q.Add($"to={Model.To.Value:yyyy-MM-dd}");
+        if (Model.FilterCategoryId.HasValue) q.Add($"categoryId={Model.FilterCategoryId}");
+        return "/Testing/ExportReportCsv" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
+    }
+}
+
+<h1>Сводный отчёт по тестированию</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">← К разделам</a>
+    <a href="@ExportUrl()" class="btn btn-success">⬇ Экспорт в CSV</a>
+</div>
+
+<!-- ФИЛЬТРЫ -->
+<div class="card mb-3">
+    <div class="card-header"><strong>Фильтры</strong></div>
+    <div class="card-body">
+        <form method="get" asp-action="Report">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Дата с</label>
+                    <input type="date" name="from" class="form-control"
+                           value="@Model.From?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Дата по</label>
+                    <input type="date" name="to" class="form-control"
+                           value="@Model.To?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Категория</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var cat in categories)
+                        {
+                            if (Model.FilterCategoryId == cat.TestCategoryId)
+                            {
+                                <option value="@cat.TestCategoryId" selected>@cat.Icon @cat.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@cat.TestCategoryId">@cat.Icon @cat.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">Применить</button>
+                    <a asp-action="Report" class="btn btn-outline-secondary">Сбросить</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.TotalRuns == 0)
+{
+    <div class="alert alert-info">По заданным фильтрам нет прогонов. Пройдите хотя бы один тест.</div>
+}
+else
+{
+    <!-- СВОДКА -->
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h2 class="mb-0">@Model.TotalRuns</h2>
+                    <small class="text-muted">всего прогонов</small>
+                    <div class="text-muted mt-1"><small>завершено: @Model.CompletedRuns</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h2 class="mb-0 text-success">@Model.PassedCount</h2>
+                    <small class="text-muted">пройдено</small>
+                    <div class="text-success mt-1"><small>@Model.PassRate.ToString("F1")%</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h2 class="mb-0 text-danger">@Model.FailedCount</h2>
+                    <small class="text-muted">не пройдено</small>
+                    <div class="text-danger mt-1"><small>@Model.FailRate.ToString("F1")%</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h2 class="mb-0 text-secondary">@Model.SkippedCount</h2>
+                    <small class="text-muted">пропущено</small>
+                    <div class="text-muted mt-1"><small>из @Model.TotalResults</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПО КАТЕГОРИЯМ -->
+    <h3>По категориям</h3>
+    @if (!Model.Categories.Any())
+    {
+        <p class="text-muted">Нет данных.</p>
+    }
+    else
+    {
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Категория</th>
+                    <th class="text-end">Прогонов</th>
+                    <th class="text-end">Результатов</th>
+                    <th class="text-end">✓</th>
+                    <th class="text-end">✗</th>
+                    <th class="text-end">−</th>
+                    <th class="text-end">% успеха</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Categories)
+                {
+                    var rate = c.PassRate;
+                    var cls = rate >= 80 ? "text-success" : rate >= 50 ? "text-warning" : "text-danger";
+                    <tr>
+                        <td>@c.Icon @c.Name</td>
+                        <td class="text-end">@c.RunCount</td>
+                        <td class="text-end">@c.TotalResults</td>
+                        <td class="text-end text-success">@c.Passed</td>
+                        <td class="text-end text-danger">@c.Failed</td>
+                        <td class="text-end text-secondary">@c.Skipped</td>
+                        <td class="text-end">
+                            <span class="@cls"><strong>@rate.ToString("F1")%</strong></span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <!-- ТОП ПАДАЮЩИХ -->
+    <h3 class="mt-4">Топ падающих тестов</h3>
+    @if (!Model.TopFailingCases.Any())
+    {
+        <div class="alert alert-success">Отлично! Ни один тест-кейс ни разу не провалился.</div>
+    }
+    else
+    {
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Код</th>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th class="text-end">Попыток</th>
+                    <th class="text-end">Провалов</th>
+                    <th class="text-end">% провалов</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.TopFailingCases)
+                {
+                    <tr>
+                        <td><strong>@c.Code</strong></td>
+                        <td>@c.Title</td>
+                        <td>@c.CategoryIcon @c.CategoryName</td>
+                        <td class="text-end">@c.TotalAttempts</td>
+                        <td class="text-end text-danger">@c.FailedCount</td>
+                        <td class="text-end text-danger"><strong>@c.FailRate.ToString("F1")%</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (Model.LastRunAt.HasValue)
+    {
+        <p class="text-muted mt-3"><small>Последний прогон: @Model.LastRunAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small></p>
+    }
+}

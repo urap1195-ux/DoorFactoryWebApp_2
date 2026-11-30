@@ -1,0 +1,351 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+@{
+    var roleName = ViewBag.RoleName as string;
+
+    // Хелпер: проверяет, входит ли текущая роль в список разрешённых
+    bool Has(params string[] roles)
+    {
+        if (string.IsNullOrEmpty(roleName)) return false;
+        foreach (var r in roles)
+            if (roleName == r) return true;
+        return false;
+    }
+
+    // Флаги видимости разделов — если раздел пуст для роли, он не рендерится целиком
+    var showSystem    = Has("Admin");
+    var showClients   = Has("Admin", "ClientManager", "KommercialDirector", "SalesManager", "SupplierManager");
+    var showProducts  = Has("Admin", "ClientManager", "SalesManager", "KommercialDirector", "SupplierManager");
+    var showMaterials = Has("Admin", "SupplierManager", "MaterialStorekeeper", "KommercialDirector");
+    var showEmployees = Has("Admin", "EmployeeManager");
+    var showReports   = Has("Admin", "SupplierManager", "MaterialStorekeeper");
+}
+
+<div class="text-center">
+    <h1 class="display-4">Добро пожаловать в DoorFactory!</h1>
+    <p class="lead">Система управления производством дверей и учётом материалов</p>
+</div>
+
+<hr />
+
+<!-- 1. УПРАВЛЕНИЕ СИСТЕМОЙ (только Admin)                        -->
+@if (showSystem)
+{
+    <h4 class="border-bottom pb-2 mb-3 mt-4 text-secondary">
+        🛠 Управление системой
+    </h4>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="card-title mb-0">⚙️ Администрирование</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Управление учётными записями и ролями.</p>
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-dark">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="~/downloads/app-release.apk" download class="btn btn-success" style="font-size: 18px; padding: 10px 20px;">
+                📱 Скачать приложение для Android
+            </a>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">🧪 Тестирование</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Проверка работы системы: прогоны тестов по разделам, история, результаты.</p>
+                    <a asp-controller="Testing" asp-action="Index" class="btn btn-outline-warning">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">📊 Логи действий</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Журнал действий пользователей, отчёт по сессиям, поиск ошибок.</p>
+                    <a asp-controller="ActionLogs" asp-action="Index" class="btn btn-outline-info">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- 2. КЛИЕНТЫ И ПРОДАЖИ                                          -->
+@if (showClients)
+{
+    <h4 class="border-bottom pb-2 mb-3 mt-5 text-secondary">
+        👥 Клиенты и продажи
+    </h4>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @if (Has("Admin", "ClientManager", "KommercialDirector", "SalesManager"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">👥 Клиенты</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Управление клиентами: физические лица, юридические лица, ИП.</p>
+                        <a asp-controller="Clients" asp-action="Index" class="btn btn-outline-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Has("Admin", "SalesManager", "KommercialDirector", "SupplierManager"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="card-title mb-0">📦 Заказы</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Управление заказами: создание, редактирование, статусы, материалы.</p>
+                        <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-warning">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- 3. ПРОДУКЦИЯ                                                 -->
+
+@if (showProducts)
+{
+    <h4 class="border-bottom pb-2 mb-3 mt-5 text-secondary">
+        🚪 Продукция
+    </h4>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @if (Has("Admin", "SalesManager", "KommercialDirector", "ClientManager"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">📂 Категории продукции</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Управление категориями продукции.</p>
+                        <a asp-controller="ProductCategories" asp-action="Index" class="btn btn-outline-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">🏷 Типы продукции</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Управление типами продукции.</p>
+                        <a asp-controller="ProductTypes" asp-action="Index" class="btn btn-outline-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Has("Admin", "ClientManager", "SalesManager", "KommercialDirector", "SupplierManager"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">🚪 Продукция</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Управление продукцией: состав, характеристики, изображения.</p>
+                        <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+
+<!-- 4. МАТЕРИАЛЫ И СКЛАД                                         -->
+
+@if (showMaterials)
+{
+    <h4 class="border-bottom pb-2 mb-3 mt-5 text-secondary">
+        📦 Материалы и склад
+    </h4>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @if (Has("Admin", "SupplierManager", "MaterialStorekeeper"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">📋 Типы сырья</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Тип сырья: плёнка ПВХ, МДФ плита и т.д.</p>
+                        <a asp-controller="MaterialTypes" asp-action="Index" class="btn btn-outline-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0">🎨 Список сырья на балансе</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Наименование сырья с детальными данными.</p>
+                        <a asp-controller="MaterialVariants" asp-action="Index" class="btn btn-outline-success">Перейти</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="card-title mb-0">📂 Категории сырья</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Список категорий сырья для группировки.</p>
+                        <a asp-controller="MaterialCategories" asp-action="Index" class="btn btn-outline-secondary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Has("Admin", "SupplierManager"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0">📏 Единицы измерения</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Справочник единиц измерения (шт, м, кг и т.д.).</p>
+                        <a asp-controller="Units" asp-action="Index" class="btn btn-outline-info">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Has("Admin", "SupplierManager", "MaterialStorekeeper"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="card-title mb-0">🚚 Поставщики</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Управление поставщиками материалов.</p>
+                        <a asp-controller="Suppliers" asp-action="Index" class="btn btn-outline-warning">Перейти</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="card-title mb-0">🏭 Изготовители</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Информация об изготовителях.</p>
+                        <a asp-controller="Manufacturers" asp-action="Index" class="btn btn-outline-dark">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Has("Admin", "SupplierManager"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="card-title mb-0">🏢 Секции склада</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Справочник секций (внутренний, внешний, стекло, фурнитура).</p>
+                        <a asp-controller="WarehouseSections" asp-action="Index" class="btn btn-outline-dark">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Has("Admin", "SupplierManager", "MaterialStorekeeper", "KommercialDirector"))
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="card-title mb-0">📊 Движения материалов</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Приход, расход, корректировка остатков материалов.</p>
+                        <a asp-controller="MaterialMovements" asp-action="Index" class="btn btn-outline-danger">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+
+<!-- 5. ПЕРСОНАЛ                                                  -->
+
+@if (showEmployees)
+{
+    <h4 class="border-bottom pb-2 mb-3 mt-5 text-secondary">
+        🧑‍💼 Персонал
+    </h4>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">🧑‍💼 Сотрудники предприятия</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Управление сотрудниками: ФИО, должность, паспортные данные.</p>
+                    <a asp-controller="Employees" asp-action="Index" class="btn btn-outline-success">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<!-- 6. ОТЧЁТЫ И АНАЛИТИКА                                        -->
+
+@if (showReports)
+{
+    <h4 class="border-bottom pb-2 mb-3 mt-5 text-secondary">
+        📊 Отчёты и аналитика
+    </h4>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="card-title mb-0">📊 Отчёты</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Остатки материалов, движения, аналитика по заказам.</p>
+                    <a asp-controller="Reports" asp-action="Stock" class="btn btn-outline-dark">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<hr class="mt-5" />
+<div class="text-muted text-center">
+    <small>Актуально на @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</small>
+</div>

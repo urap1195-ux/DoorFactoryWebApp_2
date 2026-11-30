@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.8.12021.73
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoorFactoryWebApp", "DoorFactoryWebApp.csproj", "{44F84253-3184-C013-822F-B7D05F3EA0B5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoorFactoryWebApp.Tests", "..\DoorFactory.Tests\DoorFactoryWebApp.Tests.csproj", "{22C16F97-C5DD-4934-B2CD-A53EF480A526}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{44F84253-3184-C013-822F-B7D05F3EA0B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44F84253-3184-C013-822F-B7D05F3EA0B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44F84253-3184-C013-822F-B7D05F3EA0B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44F84253-3184-C013-822F-B7D05F3EA0B5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22C16F97-C5DD-4934-B2CD-A53EF480A526}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22C16F97-C5DD-4934-B2CD-A53EF480A526}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22C16F97-C5DD-4934-B2CD-A53EF480A526}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22C16F97-C5DD-4934-B2CD-A53EF480A526}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4C75E9E2-F657-4198-BC48-72E97DDF299E}
+	EndGlobalSection
+EndGlobal

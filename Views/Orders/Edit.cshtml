@@ -1,0 +1,110 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Order
+
+@{
+    ViewData["Title"] = "Редактирование заказа";
+}
+
+<h1>Редактирование заказа</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="row">
+    <div class="col-md-6">
+        <!-- ОСНОВНАЯ ФОРМА (без блока материалов) -->
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="OrderId" />
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="ClientId" class="form-label"></label>
+                <select asp-for="ClientId" class="form-select" asp-items="@(new SelectList(ViewBag.Clients, "ClientId", "FullName"))">
+                    <option value="">-- Выберите клиента --</option>
+                </select>
+                <span asp-validation-for="ClientId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ManagerId" class="form-label"></label>
+                <select asp-for="ManagerId" class="form-select" asp-items="@(new SelectList(ViewBag.Employees, "EmployeeId", "FullName"))">
+                    <option value="">-- Выберите менеджера --</option>
+                </select>
+                <span asp-validation-for="ManagerId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<OrderStatus>()">
+                    <option value="">-- Выберите статус --</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TotalAmount" class="form-label"></label>
+                <input asp-for="TotalAmount" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="TotalAmount" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            </div>
+        </form>
+
+        <!-- БЛОК МАТЕРИАЛОВ (ВНЕ ОСНОВНОЙ ФОРМЫ) -->
+        <hr />
+        <h4>Материалы заказа</h4>
+        @if (Model.OrderMaterials != null && Model.OrderMaterials.Any())
+        {
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Материал</th>
+                        <th>Количество</th>
+                        <th>Примечание</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderMaterials)
+                    {
+                        <tr>
+                            <td>@item.MaterialVariant?.Name</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Note</td>
+                            <td>
+                                <form asp-action="RemoveMaterial" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderMaterialId" value="@item.OrderMaterialId" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>Материалы не добавлены.</p>
+        }
+
+        <div class="mb-3">
+            <a asp-action="AddMaterial" asp-route-orderId="@Model.OrderId" class="btn btn-sm btn-success">Добавить материал</a>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

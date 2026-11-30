@@ -1,0 +1,67 @@
+﻿@model DoorFactoryWebApp.Models.Entities.MaterialMovement
+
+@{
+    ViewData["Title"] = "Детали движения";
+}
+
+<h1>Детали движения материала</h1>
+
+<partial name="_MessagePartial" />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.MaterialMovementId</dd>
+
+        <dt class="col-sm-3">Материал</dt>
+        <dd class="col-sm-9">@(Model.MaterialVariant?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">Тип</dt>
+        <dd class="col-sm-9">
+            @switch (Model.MovementType)
+            {
+                case MovementType.Receipt:
+                    <span class="badge bg-success">Приход</span>
+                    break;
+                case MovementType.WriteOff:
+                    <span class="badge bg-danger">Расход</span>
+                    break;
+                case MovementType.Adjustment:
+                    <span class="badge bg-warning">Корректировка</span>
+                    break;
+            }
+        </dd>
+
+        <dt class="col-sm-3">Количество</dt>
+        <dd class="col-sm-9">@Model.Quantity</dd>
+
+        <dt class="col-sm-3">Цена за единицу</dt>
+        <dd class="col-sm-9">@(Model.UnitPrice?.ToString("0.00") ?? "-")</dd>
+
+        <dt class="col-sm-3">Общая стоимость</dt>
+        <dd class="col-sm-9">@(Model.TotalCost?.ToString("0.00") ?? "-")</dd>
+
+        <dt class="col-sm-3">Изготовитель</dt>
+        <dd class="col-sm-9">@(Model.Manufacturer?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">Принял</dt>
+        <dd class="col-sm-9">@(Model.ReceivedBy?.FullName ?? "-")</dd>
+
+        <dt class="col-sm-3">Отпустил</dt>
+        <dd class="col-sm-9">@(Model.ReleasedBy?.FullName ?? "-")</dd>
+
+        <dt class="col-sm-3">Запросил</dt>
+        <dd class="col-sm-9">@(Model.RequestedBy?.FullName ?? "-")</dd>
+
+        <dt class="col-sm-3">Дата</dt>
+        <dd class="col-sm-9">@(Model.MovementDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</dd>
+
+        <dt class="col-sm-3">Примечание</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Delete" asp-route-id="@Model.MaterialMovementId" class="btn btn-danger">Удалить</a>
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>

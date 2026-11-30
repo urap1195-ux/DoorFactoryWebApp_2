@@ -1,0 +1,233 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.MaterialMovement>
+@using DoorFactoryWebApp.Models.Entities
+@using DoorFactoryWebApp.Models.ViewModels
+
+@{
+    var roleName = ViewBag.RoleName as string;
+    var canEdit = roleName == "Admin" || roleName == "MaterialStorekeeper";
+
+    var materialVariants = ViewBag.MaterialVariants as IEnumerable<MaterialVariant> ?? Enumerable.Empty<MaterialVariant>();
+    var manufacturers = ViewBag.Manufacturers as IEnumerable<Manufacturer> ?? Enumerable.Empty<Manufacturer>();
+
+    var searchTerm = ViewBag.SearchTerm as string;
+    var selectedMovementType = ViewBag.SelectedMovementType as MovementType?;
+    var selectedMaterialVariantId = ViewBag.SelectedMaterialVariantId as int?;
+    var selectedManufacturerId = ViewBag.SelectedManufacturerId as int?;
+    var dateFrom = ViewBag.DateFrom as string;
+    var dateTo = ViewBag.DateTo as string;
+
+    var pagination = ViewBag.Pagination as PaginationViewModel;
+
+    var hasFilters = !string.IsNullOrWhiteSpace(searchTerm)
+                     || selectedMovementType.HasValue
+                     || (selectedMaterialVariantId.HasValue && selectedMaterialVariantId > 0)
+                     || (selectedManufacturerId.HasValue && selectedManufacturerId > 0)
+                     || !string.IsNullOrEmpty(dateFrom)
+                     || !string.IsNullOrEmpty(dateTo);
+}
+
+@{
+    ViewData["Title"] = "Движения материалов";
+}
+
+<h1>Движения материалов</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <div>
+        @if (canEdit)
+        {
+            <a asp-action="Create" class="btn btn-primary">Создать движение</a>
+        }
+        <a asp-action="ExportCsv"
+           asp-route-searchTerm="@searchTerm"
+           asp-route-movementType="@selectedMovementType"
+           asp-route-materialVariantId="@selectedMaterialVariantId"
+           asp-route-manufacturerId="@selectedManufacturerId"
+           asp-route-dateFrom="@dateFrom"
+           asp-route-dateTo="@dateTo"
+           class="btn btn-success ms-1">
+            ⬇ Экспорт в CSV
+        </a>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную страницу</a>
+</div>
+
+<!-- ФИЛЬТРЫ -->
+<div class="card mb-3">
+    <div class="card-header"><strong>Фильтры</strong></div>
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Поиск</label>
+                    <input type="text" name="searchTerm" value="@searchTerm"
+                           class="form-control" placeholder="Материал, артикул, примечание..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Тип движения</label>
+                    <select name="movementType" class="form-select">
+                        <option value="">-- Все --</option>
+                        @if (selectedMovementType == MovementType.Receipt)
+                        {
+                            <option value="@((int)MovementType.Receipt)" selected>Приход</option>
+                        }
+                        else
+                        {
+                            <option value="@((int)MovementType.Receipt)">Приход</option>
+                        }
+                        @if (selectedMovementType == MovementType.WriteOff)
+                        {
+                            <option value="@((int)MovementType.WriteOff)" selected>Расход</option>
+                        }
+                        else
+                        {
+                            <option value="@((int)MovementType.WriteOff)">Расход</option>
+                        }
+                        @if (selectedMovementType == MovementType.Adjustment)
+                        {
+                            <option value="@((int)MovementType.Adjustment)" selected>Корректировка</option>
+                        }
+                        else
+                        {
+                            <option value="@((int)MovementType.Adjustment)">Корректировка</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Материал</label>
+                    <select name="materialVariantId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var v in materialVariants)
+                        {
+                            if (selectedMaterialVariantId == v.MaterialVariantId)
+                            {
+                                <option value="@v.MaterialVariantId" selected>@v.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@v.MaterialVariantId">@v.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Изготовитель</label>
+                    <select name="manufacturerId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var m in manufacturers)
+                        {
+                            if (selectedManufacturerId == m.ManufacturerId)
+                            {
+                                <option value="@m.ManufacturerId" selected>@m.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@m.ManufacturerId">@m.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Дата с</label>
+                    <input type="date" name="dateFrom" value="@dateFrom" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Дата по</label>
+                    <input type="date" name="dateTo" value="@dateTo" class="form-control" />
+                </div>
+                <div class="col-12 d-flex">
+                    <button type="submit" class="btn btn-primary me-2">Применить</button>
+                    @if (hasFilters)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ТАБЛИЦА -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @if (hasFilters)
+        {
+            <span>По заданным фильтрам ничего не найдено. <a asp-action="Index">Сбросить фильтры</a></span>
+        }
+        else
+        {
+            <span>Движения отсутствуют. Создайте первое!</span>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Материал</th>
+                    <th>Тип</th>
+                    <th class="text-end">Кол-во</th>
+                    <th class="text-end">Цена</th>
+                    <th class="text-end">Стоимость</th>
+                    <th>Изготовитель</th>
+                    <th>Принял</th>
+                    <th>Отпустил</th>
+                    <th>Запросил</th>
+                    <th>Дата</th>
+                    <th>Примечание</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.MaterialMovementId</td>
+                        <td>@(item.MaterialVariant?.Name ?? "—")</td>
+                        <td>
+                            @switch (item.MovementType)
+                            {
+                                case MovementType.Receipt:
+                                    <span class="badge bg-success">Приход</span>
+                                    break;
+                                case MovementType.WriteOff:
+                                    <span class="badge bg-danger">Расход</span>
+                                    break;
+                                case MovementType.Adjustment:
+                                    <span class="badge bg-warning text-dark">Корректировка</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end">@item.Quantity.ToString("N2")</td>
+                        <td class="text-end">@(item.UnitPrice?.ToString("N2") ?? "—")</td>
+                        <td class="text-end">@(item.TotalCost?.ToString("N2") ?? "—")</td>
+                        <td>@(item.Manufacturer?.Name ?? "—")</td>
+                        <td>@(item.ReceivedBy?.FullName ?? "—")</td>
+                        <td>@(item.ReleasedBy?.FullName ?? "—")</td>
+                        <td>@(item.RequestedBy?.FullName ?? "—")</td>
+                        <td>@(item.MovementDate?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                        <td>@(string.IsNullOrEmpty(item.Notes) ? "—" : item.Notes)</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.MaterialMovementId" class="btn btn-sm btn-outline-info">Детали</a>
+                            @if (canEdit)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.MaterialMovementId" class="btn btn-sm btn-outline-danger">Удалить</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (pagination != null)
+    {
+        <partial name="_Pagination" model="pagination" />
+    }
+}

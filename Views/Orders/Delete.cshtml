@@ -1,0 +1,68 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Order
+
+@{
+    ViewData["Title"] = "Удаление заказа";
+}
+
+<h1>Удаление заказа</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить этот заказ?</h4>
+    <p>Это действие необратимо.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.OrderId</dd>
+
+        <dt class="col-sm-3">Клиент</dt>
+        <dd class="col-sm-9">@Model.Client?.FullName</dd>
+
+        <dt class="col-sm-3">Менеджер</dt>
+        <dd class="col-sm-9">@Model.Manager?.FullName</dd>
+
+        <dt class="col-sm-3">Дата</dt>
+        <dd class="col-sm-9">@Model.OrderDate.ToString("dd.MM.yyyy")</dd>
+
+        <dt class="col-sm-3">Статус</dt>
+        <dd class="col-sm-9">
+            @switch (Model.Status)
+            {
+                case OrderStatus.InProcessing:
+                    <span>В обработке</span>
+                    break;
+                case OrderStatus.InProduction:
+
+                    <span>В производстве</span>
+                    break;
+                case OrderStatus.Ready:
+
+                    <span>Готов</span>
+                    break;
+                case OrderStatus.Shipped:
+
+                    <span>Отгружен</span>
+                    break;
+                case OrderStatus.Cancelled:
+
+                    <span>Отменён</span>
+                    break;
+            }
+        </dd>
+
+        <dt class="col-sm-3">Сумма</dt>
+        <dd class="col-sm-9">@Model.TotalAmount.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">Примечания</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="OrderId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

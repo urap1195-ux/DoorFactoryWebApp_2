@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Администрирование";
+}
+
+<h1 class="mb-4">Панель администратора</h1>
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную страницу</a>
+</div>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <!-- Карточка: Роли -->
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="card-title mb-0">🔑 Роли</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Управление ролями пользователей: создание, редактирование, удаление.</p>
+                <a asp-controller="Roles" asp-action="Index" class="btn btn-outline-secondary">Перейти</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка: Учётные записи -->
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="card-title mb-0">👤 Учётные записи</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Управление учётными записями сотрудников.</p>
+                <a asp-controller="Accounts" asp-action="Index" class="btn btn-outline-dark">Перейти</a>
+            </div>
+        </div>
+    </div>
+</div>

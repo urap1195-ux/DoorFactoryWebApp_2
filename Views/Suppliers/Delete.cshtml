@@ -1,0 +1,45 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Supplier
+
+@{
+    ViewData["Title"] = "Удаление поставщика";
+}
+
+<h1>Удаление поставщика</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить этого поставщика?</h4>
+    <p>Если к нему привязаны материалы, удаление будет невозможно.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.SupplierId)</dt>
+        <dd class="col-sm-9">@Model.SupplierId</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ContactPerson)</dt>
+        <dd class="col-sm-9">@Model.ContactPerson</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Phone)</dt>
+        <dd class="col-sm-9">@Model.Phone</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Address)</dt>
+        <dd class="col-sm-9">@Model.Address</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Notes)</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="SupplierId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

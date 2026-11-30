@@ -1,0 +1,105 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.UserActionLog>
+
+@{
+    ViewData["Title"] = "Детали сессии";
+    var sessionId = ViewBag.SessionId as Guid? ?? Guid.Empty;
+    var first = Model.FirstOrDefault();
+    var errorCount = Model.Count(l => l.IsError);
+}
+
+<h1>Детали сессии</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">Назад к списку</a>
+</div>
+
+@if (first == null)
+{
+    <div class="alert alert-warning">Записей в этой сессии не найдено.</div>
+}
+else
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <strong>Сессия @sessionId.ToString().Substring(0, 8)…</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div><strong>Сотрудник:</strong> @(first.Employee?.FullName ?? "—")</div>
+                    <div><strong>Логин:</strong> @(first.Username ?? "—")</div>
+                    <div><strong>Роль:</strong> @(first.RoleName ?? "—")</div>
+                </div>
+                <div class="col-md-4">
+                    <div><strong>Начало:</strong> @first.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</div>
+                    <div><strong>Окончание:</strong> @Model.Max(l => l.Timestamp).ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</div>
+                    <div>
+                        <strong>Всего действий:</strong> @Model.Count()
+                        @if (errorCount > 0)
+                        {
+                            <span class="badge bg-danger ms-1">Ошибок: @errorCount</span>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div><strong>SessionId:</strong> <small>@sessionId</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-sm table-striped table-hover">
+        <thead>
+            <tr>
+                <th style="width: 160px;">Время</th>
+                <th style="width: 70px;">Метод</th>
+                <th>Контроллер / Действие</th>
+                <th>Путь</th>
+                <th style="width: 80px;">Статус</th>
+                <th style="width: 90px;">Длит., мс</th>
+                <th>Ошибка</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var log in Model)
+            {
+                var rowClass = log.IsError ? "table-danger" : "";
+                <tr class="@rowClass">
+                    <td>@log.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss.fff")</td>
+                    <td>@log.HttpMethod</td>
+                    <td>
+                        <strong>@log.Controller</strong>
+                        @if (!string.IsNullOrEmpty(log.Action))
+                        {
+                            <span>/ @log.Action</span>
+                        }
+                    </td>
+                    <td><small>@log.Path</small></td>
+                    <td>
+                        @if (log.StatusCode >= 500)
+                        {
+                            <span class="badge bg-danger">@log.StatusCode</span>
+                        }
+                        else if (log.StatusCode >= 400)
+                        {
+                            <span class="badge bg-warning text-dark">@log.StatusCode</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">@log.StatusCode</span>
+                        }
+                    </td>
+                    <td>@log.DurationMs</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(log.ErrorMessage))
+                        {
+                            <small class="text-danger">@log.ErrorMessage</small>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

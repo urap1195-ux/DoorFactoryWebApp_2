@@ -1,0 +1,142 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Product
+
+@{
+    ViewData["Title"] = "Детали продукта";
+    var roleName = ViewBag.RoleName as string;
+    var canEdit = roleName == "Admin" || roleName == "KommercialDirector";
+}
+
+<h1>Детали продукта</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="row g-4">
+    <!-- ЛЕВАЯ КОЛОНКА: Основная информация (60%) -->
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-header bg-light">
+                <strong>Основная информация</strong>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Артикул</dt>
+                    <dd class="col-sm-7">@Model.Article</dd>
+
+                    <dt class="col-sm-5">Наименование</dt>
+                    <dd class="col-sm-7">@Model.Name</dd>
+
+                    <dt class="col-sm-5">Категория</dt>
+                    <dd class="col-sm-7">@(Model.Category?.Name ?? "—")</dd>
+
+                    <dt class="col-sm-5">Тип</dt>
+                    <dd class="col-sm-7">@(Model.Type?.Name ?? "—")</dd>
+
+                    <dt class="col-sm-5">Единица измерения</dt>
+                    <dd class="col-sm-7">@(Model.Unit?.ShortName ?? "—")</dd>
+
+                    <dt class="col-sm-5">Цена</dt>
+                    <dd class="col-sm-7">@Model.Price.ToString("N2") руб.</dd>
+
+                    @if (Model.Width.HasValue)
+                    {
+                        <dt class="col-sm-5">Ширина (мм)</dt>
+                        <dd class="col-sm-7">@Model.Width.Value.ToString("N2")</dd>
+                    }
+                    @if (Model.Height.HasValue)
+                    {
+                        <dt class="col-sm-5">Высота (мм)</dt>
+                        <dd class="col-sm-7">@Model.Height.Value.ToString("N2")</dd>
+                    }
+                    @if (Model.Depth.HasValue)
+                    {
+                        <dt class="col-sm-5">Глубина / Толщина (мм)</dt>
+                        <dd class="col-sm-7">@Model.Depth.Value.ToString("N2")</dd>
+                    }
+
+                    <dt class="col-sm-5">Активен</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Да</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Нет</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5">Дата создания</dt>
+                    <dd class="col-sm-7">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <hr />
+                    <h6 class="text-muted mb-2">Описание</h6>
+                    <p class="mb-0">@Model.Description</p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.ParametersJson))
+                {
+                    <hr />
+                    <h6 class="text-muted mb-2">Дополнительные параметры</h6>
+                    <pre class="mb-0 bg-light p-2 rounded">@Model.ParametersJson</pre>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <hr />
+                    <h6 class="text-muted mb-2">Изображение</h6>
+                    <img src="@Model.ImagePath" alt="Изображение продукта" class="img-fluid rounded" style="max-height: 300px;" />
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА: Состав продукции (40%) -->
+    <div class="col-md-5">
+        <div class="card h-100">
+            <div class="card-header bg-light">
+                <strong>Состав продукции</strong>
+            </div>
+            <div class="card-body">
+                @if (Model.ProductMaterials != null && Model.ProductMaterials.Any())
+                {
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Материал</th>
+                                <th class="text-end">Кол-во</th>
+                                <th>Примечание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ProductMaterials)
+                            {
+                                <tr>
+                                    <td>@item.MaterialVariant?.Name</td>
+                                    <td class="text-end">@item.Quantity.ToString("N2")</td>
+                                    <td>@(string.IsNullOrEmpty(item.Note) ? "—" : item.Note)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Материалы не добавлены.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- КНОПКИ -->
+<div class="mt-3">
+    @if (canEdit)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-warning">Изменить</a>
+        <a asp-action="Delete" asp-route-id="@Model.ProductId" class="btn btn-danger">Удалить</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>

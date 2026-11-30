@@ -1,0 +1,36 @@
+﻿@model DoorFactoryWebApp.Models.Entities.ProductType
+
+@{
+    ViewData["Title"] = "Удаление типа продукции";
+}
+
+<h1>Удаление типа продукции</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить этот тип?</h4>
+    <p>Если есть продукция с этим типом, удаление будет запрещено.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ProductTypeId)</dt>
+        <dd class="col-sm-9">@Model.ProductTypeId</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Category)</dt>
+        <dd class="col-sm-9">@Model.Category?.Name</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="ProductTypeId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

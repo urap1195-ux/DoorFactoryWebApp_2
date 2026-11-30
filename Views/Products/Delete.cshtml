@@ -1,0 +1,41 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Product
+
+@{
+    ViewData["Title"] = "Удаление продукта";
+}
+
+<h1>Удаление продукта</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить этот продукт?</h4>
+    <p>Если он используется в заказах, удаление будет запрещено.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">Артикул</dt>
+        <dd class="col-sm-9">@Model.Article</dd>
+        <dt class="col-sm-3">Наименование</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+        <dt class="col-sm-3">Категория</dt>
+        <dd class="col-sm-9">@Model.Category?.Name</dd>
+        <dt class="col-sm-3">Тип</dt>
+        <dd class="col-sm-9">@Model.Type?.Name</dd>
+        <dt class="col-sm-3">Ед. изм.</dt>
+        <dd class="col-sm-9">@Model.Unit?.ShortName</dd>
+        <dt class="col-sm-3">Цена</dt>
+        <dd class="col-sm-9">@Model.Price.ToString("0.00")</dd>
+        <dt class="col-sm-3">Активен</dt>
+        <dd class="col-sm-9">@(Model.IsActive ? "Да" : "Нет")</dd>
+        <dt class="col-sm-3">Описание</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="ProductId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

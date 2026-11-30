@@ -1,0 +1,31 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Role
+
+@{
+    ViewData["Title"] = "Удаление роли";
+}
+
+<h1>Удаление роли</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить роль?</h4>
+    <p>Если есть учётные записи с этой ролью, удаление будет запрещено.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.RoleId</dd>
+        <dt class="col-sm-3">Название</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+        <dt class="col-sm-3">Описание</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="RoleId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

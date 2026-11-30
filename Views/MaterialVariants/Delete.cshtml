@@ -1,0 +1,91 @@
+﻿@model DoorFactoryWebApp.Models.Entities.MaterialVariant
+
+@{
+    ViewData["Title"] = "Удаление материала";
+}
+
+<h1>Удаление материала</h1>
+
+<partial name="_MessagePartial" />
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <h5>Ошибки валидации:</h5>
+        <ul>
+            @foreach (var key in ViewData.ModelState.Keys)
+            {
+                foreach (var error in ViewData.ModelState[key].Errors)
+                {
+                    <li><strong>@key:</strong> @error.ErrorMessage</li>
+                }
+            }
+        </ul>
+    </div>
+}
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить этот материал?</h4>
+    <p>Если есть связанные движения, заказы или продукция, в котором данный материал используется, удаление может быть запрещено.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Name)</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Article)</dt>
+        <dd class="col-sm-9">@Model.Article</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Specification)</dt>
+        <dd class="col-sm-9">@Model.Specification</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.MaterialTypeId)</dt>
+        <dd class="col-sm-9">@(Model.MaterialType?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Price)</dt>
+        <dd class="col-sm-9">@Model.Price.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.StockQuantity)</dt>
+        <dd class="col-sm-9">@Model.StockQuantity</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.TotalCost)</dt>
+        <dd class="col-sm-9">@Model.TotalCost.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.MinStockQuantity)</dt>
+        <dd class="col-sm-9">@(Model.MinStockQuantity?.ToString() ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SupplierId)</dt>
+        <dd class="col-sm-9">@(Model.Supplier?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.ManufacturerId)</dt>
+        <dd class="col-sm-9">@(Model.Manufacturer?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.WarehouseSectionId)</dt>
+        <dd class="col-sm-9">@(Model.WarehouseSection?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.StorageLocation)</dt>
+        <dd class="col-sm-9">@Model.StorageLocation</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.PropertiesJson)</dt>
+        <dd class="col-sm-9">
+            @if (!string.IsNullOrEmpty(Model.PropertiesJson))
+            {
+                <pre style="white-space: pre-wrap;">@Model.PropertiesJson</pre>
+            }
+            else
+            {
+                <span>-</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Notes)</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="MaterialVariantId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

@@ -1,0 +1,73 @@
+﻿@model DoorFactoryWebApp.Models.Entities.MaterialMovement
+
+@{
+    ViewData["Title"] = "Удаление движения";
+}
+
+<h1>Удаление движения материала</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить это движение?</h4>
+    <p>Остаток материала НЕ будет восстановлен автоматически.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.MaterialMovementId</dd>
+
+        <dt class="col-sm-3">Материал</dt>
+        <dd class="col-sm-9">@(Model.MaterialVariant?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">Тип</dt>
+        <dd class="col-sm-9">
+            @switch (Model.MovementType)
+            {
+                case MovementType.Receipt:
+                    <span>Приход</span>
+                    break;
+                case MovementType.WriteOff:
+                    <span>Расход</span>
+                    break;
+                case MovementType.Adjustment:
+                    <span>Корректировка</span>
+                    break;
+            }
+        </dd>
+
+        <dt class="col-sm-3">Количество</dt>
+        <dd class="col-sm-9">@Model.Quantity</dd>
+
+        <dt class="col-sm-3">Цена за единицу</dt>
+        <dd class="col-sm-9">@(Model.UnitPrice?.ToString("0.00") ?? "-")</dd>
+
+        <dt class="col-sm-3">Общая стоимость</dt>
+        <dd class="col-sm-9">@(Model.TotalCost?.ToString("0.00") ?? "-")</dd>
+
+        <dt class="col-sm-3">Изготовитель</dt>
+        <dd class="col-sm-9">@(Model.Manufacturer?.Name ?? "-")</dd>
+
+        <dt class="col-sm-3">Принял</dt>
+        <dd class="col-sm-9">@(Model.ReceivedBy?.FullName ?? "-")</dd>
+
+        <dt class="col-sm-3">Отпустил</dt>
+        <dd class="col-sm-9">@(Model.ReleasedBy?.FullName ?? "-")</dd>
+
+        <dt class="col-sm-3">Запросил</dt>
+        <dd class="col-sm-9">@(Model.RequestedBy?.FullName ?? "-")</dd>
+
+        <dt class="col-sm-3">Дата</dt>
+        <dd class="col-sm-9">@(Model.MovementDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</dd>
+
+        <dt class="col-sm-3">Примечание</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="MaterialMovementId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

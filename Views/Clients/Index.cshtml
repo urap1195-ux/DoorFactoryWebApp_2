@@ -1,0 +1,73 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.Client>
+@{
+    var roleName = ViewBag.RoleName as string;
+    var canEditclients = roleName == "Admin" || roleName == "ClientManager" || roleName == "KommercialDirector";
+}
+@{
+    ViewData["Title"] = "Клиенты";
+}
+
+<h1>Клиенты</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    @if (canEditclients)
+    {
+        <a asp-action="Create" class="btn btn-primary">Добавить клиента</a>
+    }
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную</a>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>ФИО / Наименование</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Тип</th>
+            <th>Дата создания</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ClientId</td>
+                <td>@item.FullName</td>
+                <td>@item.Phone</td>
+                <td>@item.Email</td>
+                <td>
+                    @switch (item.ClientType)
+                    {
+                        case DoorFactoryWebApp.Models.Entities.ClientType.Individual:
+                            <span class="badge bg-secondary">Физ. лицо</span>
+                            break;
+                        case DoorFactoryWebApp.Models.Entities.ClientType.LegalEntity:
+                            <span class="badge bg-primary">Юр. лицо</span>
+                            break;
+                        case DoorFactoryWebApp.Models.Entities.ClientType.SoleProprietor:
+                            <span class="badge bg-info">ИП</span>
+                            break;
+                    }
+                </td>
+                <td>@item.CreatedAt.ToString("dd.MM.yyyy")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.ClientId" class="btn btn-sm btn-outline-info">Детали</a>
+                    @if (canEditclients)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.ClientId" class="btn btn-sm btn-outline-warning">Изменить</a>
+                        <a asp-action="Delete" asp-route-id="@item.ClientId" class="btn btn-sm btn-outline-danger">Удалить</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Нет клиентов. Добавьте первого!</div>
+}

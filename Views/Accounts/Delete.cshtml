@@ -1,0 +1,31 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Account
+
+@{
+    ViewData["Title"] = "Удаление учётной записи";
+}
+
+<h1>Удаление учётной записи</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить учётную запись?</h4>
+    <p>Сотрудник @Model.Employee?.FullName потеряет доступ к системе.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.AccountId</dd>
+        <dt class="col-sm-3">Логин</dt>
+        <dd class="col-sm-9">@Model.Username</dd>
+        <dt class="col-sm-3">Роль</dt>
+        <dd class="col-sm-9">@Model.Role</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="AccountId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

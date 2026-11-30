@@ -1,0 +1,382 @@
+﻿@model DoorFactoryWebApp.Models.ViewModels.MaterialMovementCreateViewModel
+
+@{
+    ViewData["Title"] = "Создание движения материала";
+}
+
+<h1>Создание движения материала</h1>
+
+<partial name="_MessagePartial" />
+
+<!-- Блок для отображения ошибок валидации модели -->
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <h5>Ошибки валидации:</h5>
+        <ul>
+            @foreach (var key in ViewData.ModelState.Keys)
+            {
+                foreach (var error in ViewData.ModelState[key].Errors)
+                {
+                    <li><strong>@key:</strong> @error.ErrorMessage</li>
+                }
+            }
+        </ul>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- Скрытые поля для флага и выбранного ID -->
+            <input type="hidden" asp-for="IsNewMaterial" id="IsNewMaterialHidden" />
+            <input type="hidden" id="MaterialVariantIdHidden" name="MaterialVariantId" value="" />
+
+            <!-- ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ  -->
+            @if (ViewBag.CanCreateNewMaterial == true)
+            {
+                <div class="mb-3">
+                    <label class="form-label">Режим</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="mode" id="modeExisting" value="existing" checked>
+                        <label class="form-check-label" for="modeExisting">
+                            Выбрать существующий материал
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="mode" id="modeNew" value="new">
+                        <label class="form-check-label" for="modeNew">
+                            Создать новый материал
+                        </label>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" id="modeExisting" value="existing" />
+            }
+
+            <!-- БЛОК СУЩЕСТВУЮЩЕГО МАТЕРИАЛА -->
+            <div id="existingMaterialBlock">
+                <div class="mb-3">
+                    <label for="articleSearch" class="form-label">Поиск материала по артикулу</label>
+                    <div class="input-group">
+                        <input type="text" id="articleSearch" class="form-control" placeholder="Введите артикул..." />
+                        <button class="btn btn-outline-secondary" type="button" id="searchArticleBtn">Найти</button>
+                    </div>
+                    <div id="articleSearchResult" class="mt-2"></div>
+                </div>
+                <!-- Скрытое поле для ID найденного материала (заполняется через JS) -->
+                <span asp-validation-for="MaterialVariantId" class="text-danger"></span>
+            </div>
+
+            <!--  БЛОК НОВОГО МАТЕРИАЛА  -->
+            <div id="newMaterialBlock" style="display:none;">
+                <hr />
+                <h5>Данные нового материала</h5>
+
+                <div class="mb-3">
+                    <label asp-for="NewName" class="form-label"></label>
+                    <input asp-for="NewName" class="form-control" />
+                    <span asp-validation-for="NewName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewArticle" class="form-label"></label>
+                    <input asp-for="NewArticle" class="form-control" id="NewArticle" />
+                    <span asp-validation-for="NewArticle" class="text-danger"></span>
+                    <div id="articleCheckResult" class="mt-2"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewMaterialTypeId" class="form-label"></label>
+                    <select asp-for="NewMaterialTypeId" class="form-select" asp-items="@(new SelectList(ViewBag.MaterialTypes, "MaterialTypeId", "Name"))">
+                        <option value="">-- Выберите тип --</option>
+                    </select>
+                    <span asp-validation-for="NewMaterialTypeId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewPrice" class="form-label"></label>
+                    <input asp-for="NewPrice" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="NewPrice" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewSupplierId" class="form-label"></label>
+                    <select asp-for="NewSupplierId" class="form-select" asp-items="@(new SelectList(ViewBag.Suppliers, "SupplierId", "Name"))">
+                        <option value="">-- Не указан --</option>
+                    </select>
+                    <span asp-validation-for="NewSupplierId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewManufacturerId" class="form-label"></label>
+                    <select asp-for="NewManufacturerId" class="form-select" asp-items="@(new SelectList(ViewBag.Manufacturers, "ManufacturerId", "Name"))">
+                        <option value="">-- Не указан --</option>
+                    </select>
+                    <span asp-validation-for="NewManufacturerId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewWarehouseSectionId" class="form-label"></label>
+                    <select asp-for="NewWarehouseSectionId" class="form-select" asp-items="@(new SelectList(ViewBag.WarehouseSections, "WarehouseSectionId", "Name"))">
+                        <option value="">-- Не указана --</option>
+                    </select>
+                    <span asp-validation-for="NewWarehouseSectionId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewSpecification" class="form-label"></label>
+                    <input asp-for="NewSpecification" class="form-control" />
+                    <span asp-validation-for="NewSpecification" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewMinStockQuantity" class="form-label"></label>
+                    <input asp-for="NewMinStockQuantity" class="form-control" type="number" />
+                    <span asp-validation-for="NewMinStockQuantity" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewStorageLocation" class="form-label"></label>
+                    <input asp-for="NewStorageLocation" class="form-control" />
+                    <span asp-validation-for="NewStorageLocation" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NewNotes" class="form-label"></label>
+                    <textarea asp-for="NewNotes" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="NewNotes" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- ОБЩИЕ ПОЛЯ ДВИЖЕНИЯ -->
+            <hr />
+            <h5>Данные движения</h5>
+
+            <div class="mb-3">
+                <label asp-for="MovementType" class="form-label"></label>
+                <select asp-for="MovementType" class="form-select" asp-items="Html.GetEnumSelectList<MovementType>()">
+                    <option value="">-- Выберите тип --</option>
+                </select>
+                <span asp-validation-for="MovementType" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Quantity" class="form-label"></label>
+                <input asp-for="Quantity" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UnitPrice" class="form-label"></label>
+                <input asp-for="UnitPrice" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="UnitPrice" class="text-danger"></span>
+                <small class="text-muted">Если не указано, будет взята текущая цена материала.</small>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TotalCost" class="form-label"></label>
+                <input asp-for="TotalCost" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="TotalCost" class="text-danger"></span>
+                <small class="text-muted">Если не указано, будет вычислено как UnitPrice × Quantity.</small>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MovementDate" class="form-label"></label>
+                <input asp-for="MovementDate" class="form-control" type="datetime-local" />
+                <span asp-validation-for="MovementDate" class="text-danger"></span>
+                <small class="text-muted">Если не указано, будет установлена текущая дата и время.</small>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ManufacturerId" class="form-label"></label>
+                <select asp-for="ManufacturerId" class="form-select" asp-items="@(new SelectList(ViewBag.Manufacturers, "ManufacturerId", "Name"))">
+                    <option value="">-- Не указан --</option>
+                </select>
+                <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ReceivedByEmployeeId" class="form-label">Принял (кладовщик)</label>
+                <select asp-for="ReceivedByEmployeeId" class="form-select" asp-items="@(new SelectList(ViewBag.Employees, "EmployeeId", "FullName"))">
+                    <option value="">-- Не указан --</option>
+                </select>
+                <span asp-validation-for="ReceivedByEmployeeId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ReleasedByEmployeeId" class="form-label">Отпустил (кладовщик)</label>
+                <select asp-for="ReleasedByEmployeeId" class="form-select" asp-items="@(new SelectList(ViewBag.Employees, "EmployeeId", "FullName"))">
+                    <option value="">-- Не указан --</option>
+                </select>
+                <span asp-validation-for="ReleasedByEmployeeId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RequestedByEmployeeId" class="form-label">Запросил</label>
+                <select asp-for="RequestedByEmployeeId" class="form-select" asp-items="@(new SelectList(ViewBag.Employees, "EmployeeId", "FullName"))">
+                    <option value="">-- Не указан --</option>
+                </select>
+                <span asp-validation-for="RequestedByEmployeeId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Переключение режимов
+            var canCreateNew = @(ViewBag.CanCreateNewMaterial == true ? "true" : "false");
+
+            function toggleMode() {
+                var mode = $('input[name="mode"]:checked').val();
+                if (mode === 'new') {
+                    $('#existingMaterialBlock').hide();
+                    $('#newMaterialBlock').show();
+                    $('#IsNewMaterialHidden').val('true');
+                    $('#MaterialVariantIdHidden').val('');
+                } else {
+                    $('#existingMaterialBlock').show();
+                    $('#newMaterialBlock').hide();
+                    $('#IsNewMaterialHidden').val('false');
+                }
+            }
+
+            if (canCreateNew) {
+                $('input[name="mode"]').on('change', toggleMode);
+                $('#modeExisting').prop('checked', true);
+                toggleMode();
+            } else {
+                $('#existingMaterialBlock').show();
+                $('#newMaterialBlock').hide();
+                $('#IsNewMaterialHidden').val('false');
+            }
+
+            //  Поиск существующего материала по артикулу
+            $('#searchArticleBtn').on('click', function () {
+                var article = $('#articleSearch').val().trim();
+                var resultContainer = $('#articleSearchResult');
+
+                if (article.length < 2) {
+                    resultContainer.html('<div class="alert alert-warning">Введите артикул (минимум 2 символа).</div>');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GetMaterialByArticle", "MaterialMovements")',
+                    type: 'GET',
+                    data: { article: article },
+                    success: function (response) {
+                        if (response.exists) {
+                            var data = response.data;
+                            $('#MaterialVariantIdHidden').val(data.materialVariantId);
+                            if ($('#UnitPrice').val() === '') {
+                                $('#UnitPrice').val(data.price);
+                            }
+                            var html = '<div class="alert alert-success alert-dismissible fade show" role="alert">';
+                            html += 'Найден материал: <strong>' + data.name + '</strong> (артикул: ' + data.article + '). ';
+                            html += 'Цена за единицу: ' + data.price + ' подставлена.';
+                            html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+                            html += '</div>';
+                            resultContainer.html(html);
+                        } else {
+                            $('#MaterialVariantIdHidden').val('');
+                            resultContainer.html('<div class="alert alert-info">Материал с таким артикулом не найден. Проверьте артикул или создайте новый материал.</div>');
+                        }
+                    },
+                    error: function () {
+                        resultContainer.html('<div class="alert alert-danger">Ошибка при поиске. Попробуйте позже.</div>');
+                    }
+                });
+            });
+
+            // Проверка артикула для нового материала
+            var articleCheckTimeout;
+
+            $('#NewArticle').on('input', function () {
+                clearTimeout(articleCheckTimeout);
+                var article = $(this).val().trim();
+                var resultContainer = $('#articleCheckResult');
+
+                if (article.length < 2) {
+                    resultContainer.html('');
+                    return;
+                }
+
+                articleCheckTimeout = setTimeout(function () {
+                    $.ajax({
+                        url: '@Url.Action("CheckArticle", "MaterialMovements")',
+                        type: 'GET',
+                        data: { article: article },
+                        success: function (response) {
+                            if (response.exists) {
+                                var data = response.data;
+                                var html = '<div class="alert alert-warning alert-dismissible fade show" role="alert">';
+                                html += '<strong>Артикул уже существует!</strong> Найден материал: "' + data.name + '". ';
+                                html += '<button type="button" class="btn btn-sm btn-primary" id="fillDataBtn">Подставить данные</button>';
+                                html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+                                html += '</div>';
+                                resultContainer.html(html);
+
+                                $('#fillDataBtn').on('click', function () {
+                                    // Заполняем поля нового материала данными из базы
+                                    $('#NewName').val(data.name);
+                                    $('#NewMaterialTypeId').val(data.materialTypeId);
+                                    $('#NewSupplierId').val(data.supplierId);
+                                    $('#NewManufacturerId').val(data.manufacturerId);
+                                    $('#NewWarehouseSectionId').val(data.warehouseSectionId);
+                                    $('#NewPrice').val(data.price);
+                                    $('#NewSpecification').val(data.specification);
+                                    $('#NewMinStockQuantity').val(data.minStockQuantity);
+                                    $('#NewStorageLocation').val(data.storageLocation);
+                                    $('#NewNotes').val(data.notes);
+                                    // Скрываем уведомление после подстановки
+                                    resultContainer.html('');
+                                    // Переключаем режим на "существующий"
+                                    $('#modeExisting').prop('checked', true);
+                                    toggleMode();
+                                    // Устанавливаем ID существующего материала в скрытое поле
+                                    $('#MaterialVariantIdHidden').val(data.materialVariantId);
+                                    // Показываем сообщение об успехе
+                                    var successHtml = '<div class="alert alert-success alert-dismissible fade show" role="alert">';
+                                    successHtml += 'Данные подставлены. Теперь вы можете завершить создание движения для существующего материала.';
+                                    successHtml += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+                                    successHtml += '</div>';
+                                    resultContainer.html(successHtml);
+                                });
+                            } else {
+                                resultContainer.html('<div class="alert alert-info">Артикул не найден. Вы можете создать новый материал.</div>');
+                            }
+                        },
+                        error: function () {
+                            resultContainer.html('<div class="alert alert-danger">Ошибка при проверке артикула. Попробуйте позже.</div>');
+                        }
+                    });
+                }, 500);
+            });
+
+            // При переключении режима сбрасываем уведомления
+            $('input[name="mode"]').on('change', function () {
+                $('#articleCheckResult').html('');
+                $('#articleSearchResult').html('');
+            });
+        });
+    </script>
+}

@@ -1,0 +1,157 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.ViewModels.ActionLogSessionViewModel>
+@using DoorFactoryWebApp.Models.Entities
+
+@{
+    ViewData["Title"] = "Логи действий";
+    var employees = ViewBag.Employees as IEnumerable<Employee> ?? Enumerable.Empty<Employee>();
+    var selectedEmployeeId = ViewBag.SelectedEmployeeId as int?;
+    var fromValue = ViewBag.From as string;
+    var toValue = ViewBag.To as string;
+    var onlyErrors = ViewBag.OnlyErrors as bool? ?? false;
+    var hasFilters = selectedEmployeeId.HasValue
+                     || !string.IsNullOrEmpty(fromValue)
+                     || !string.IsNullOrEmpty(toValue)
+                     || onlyErrors;
+}
+
+<h1>Логи действий пользователей</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную</a>
+</div>
+
+<!-- ФИЛЬТРЫ -->
+<div class="card mb-3">
+    <div class="card-header">
+        <strong>Фильтры</strong>
+    </div>
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Сотрудник</label>
+                    <select name="employeeId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var e in employees)
+                        {
+                            if (selectedEmployeeId == e.EmployeeId)
+                            {
+                                <option value="@e.EmployeeId" selected>@e.FullName</option>
+                            }
+                            else
+                            {
+                                <option value="@e.EmployeeId">@e.FullName</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Дата с</label>
+                    <input type="date" name="from" class="form-control" value="@fromValue" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Дата по</label>
+                    <input type="date" name="to" class="form-control" value="@toValue" />
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-check">
+                        <input type="checkbox" name="onlyErrors" value="true"
+                               class="form-check-input" id="onlyErrors"
+                        @(onlyErrors ? "checked" : "") />
+                        <label class="form-check-label" for="onlyErrors">Только с ошибками</label>
+                    </div>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">Применить</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ТАБЛИЦА СЕССИЙ -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @if (hasFilters)
+        {
+            <span>По заданным фильтрам ничего не найдено. <a asp-action="Index">Сбросить фильтры</a></span>
+        }
+        else
+        {
+            <span>Сессий пока нет. Зайдите под любым пользователем и поработайте в системе.</span>
+        }
+    </div>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Начало</th>
+                <th>Окончание</th>
+                <th>Сотрудник</th>
+                <th>Логин</th>
+                <th>Роль</th>
+                <th>Действий</th>
+                <th>Ошибок</th>
+                <th>Длительность</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td>
+                    <td>@s.EndedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td>
+                    <td>@(s.EmployeeName ?? "—")</td>
+                    <td>@(s.Username ?? "—")</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(s.RoleName))
+                        {
+                            <span class="badge bg-secondary">@s.RoleName</span>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                    <td>@s.ActionCount</td>
+                    <td>
+                        @if (s.ErrorCount > 0)
+                        {
+                            <span class="badge bg-danger">@s.ErrorCount</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">0</span>
+                        }
+                    </td>
+                    <td>
+                        @{
+                            var d = s.Duration;
+                            var durStr = d.TotalHours >= 1
+                                ? $"{(int)d.TotalHours}ч {d.Minutes}м"
+                                : d.TotalMinutes >= 1
+                                    ? $"{(int)d.TotalMinutes}м {d.Seconds}с"
+                                    : $"{d.Seconds}с";
+                        }
+                        @durStr
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-sessionId="@s.SessionId"
+                           class="btn btn-sm btn-outline-info">Детали</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

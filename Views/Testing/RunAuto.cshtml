@@ -1,0 +1,140 @@
+﻿@model DoorFactoryWebApp.Models.ViewModels.TestRunViewModel
+@using DoorFactoryWebApp.Models.Entities
+
+@{
+    ViewData["Title"] = $"Автотесты: {Model.CategoryName}";
+    var isCompleted = Model.AutoCompleted;
+}
+
+<h1>@Model.CategoryIcon @Model.CategoryName <small class="text-muted">— автотесты</small></h1>
+
+<partial name="_MessagePartial" />
+
+<!-- СВОДКА ПО ПРОГОНУ -->
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <strong>Прогон #@Model.TestRunId</strong>
+                <span class="text-muted ms-2">начат @Model.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                @if (isCompleted)
+                {
+                    <span class="badge bg-success ms-2">Авто часть завершена</span>
+                    <small class="text-muted ms-1">@Model.AutoCompletedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark ms-2">В процессе</span>
+                }
+            </div>
+            <div class="col-md-6 text-end">
+                <span class="badge bg-success me-1">✓ @Model.PassedCount</span>
+                <span class="badge bg-danger me-1">✗ @Model.FailedCount</span>
+                <span class="badge bg-secondary me-1">− @Model.SkippedCount</span>
+                <span class="text-muted">из @Model.Cases.Count</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ПЕРЕКРЁСТНАЯ ИНФОРМАЦИЯ -->
+@if (Model.ManualTotal > 0)
+{
+    <div class="alert alert-info py-2">
+        <small>
+            <strong>Ручная часть:</strong>
+            @Model.ManualExecuted / @Model.ManualTotal
+            @if (Model.ManualCompleted)
+            {
+                <span class="badge bg-success ms-1">✓ Завершена</span>
+            }
+            else
+            {
+                <span class="badge bg-warning text-dark ms-1">В процессе</span>
+            }
+            — можно открыть
+            <a asp-action="RunManualById" asp-route-runId="@Model.TestRunId">отдельно</a>.
+        </small>
+    </div>
+}
+
+<!-- КНОПКИ -->
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">← К разделам</a>
+    <div>
+        <a asp-action="RunManualById" asp-route-runId="@Model.TestRunId" class="btn btn-outline-primary">
+            📝 Перейти к ручным тестам
+        </a>
+        <form asp-action="RestartAuto" method="post" style="display:inline;"
+              onsubmit="return confirm('Перезапустить автотесты? Существующие авто-результаты этого прогона будут удалены и выполнены заново. Ручные результаты не затрагиваются.');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="runId" value="@Model.TestRunId" />
+            <button type="submit" class="btn btn-warning">🔄 Перезапустить автотесты</button>
+        </form>
+        @if (!isCompleted)
+        {
+            <form asp-action="CompleteAuto" method="post" style="display:inline;"
+                  onsubmit="return confirm('Завершить авто часть прогона?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="runId" value="@Model.TestRunId" />
+                <button type="submit" class="btn btn-success">Завершить авто часть</button>
+            </form>
+        }
+    </div>
+</div>
+
+<!-- КЕЙСЫ -->
+@foreach (var c in Model.Cases)
+{
+    var cardClass = c.Status switch
+    {
+        TestResultStatus.Passed => "border-success",
+        TestResultStatus.Failed => "border-danger",
+        TestResultStatus.Skipped => "border-secondary",
+        _ => ""
+    };
+
+    <div class="card mb-3 @cardClass" style="border-left-width: 4px;">
+        <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>@c.Code</strong> — @c.Title
+                    <span class="badge bg-info text-dark ms-2">Авто</span>
+                </div>
+                @if (c.Status.HasValue)
+                {
+                    <span class="badge @(c.Status == TestResultStatus.Passed ? "bg-success" :
+                                         c.Status == TestResultStatus.Failed ? "bg-danger" : "bg-secondary")">
+                        @(c.Status == TestResultStatus.Passed ? "Пройдено" :
+                          c.Status == TestResultStatus.Failed ? "Не пройдено" : "Пропущено")
+                    </span>
+                }
+            </div>
+        </div>
+        <div class="card-body">
+            @if (!string.IsNullOrEmpty(c.Description))
+            {
+                <p class="mb-2"><strong>Шаги:</strong> @c.Description</p>
+            }
+            @if (!string.IsNullOrEmpty(c.ExpectedResult))
+            {
+                <p class="mb-3 text-success"><strong>Ожидаемый результат:</strong> @c.ExpectedResult</p>
+            }
+
+            <hr />
+            <p class="mb-1"><strong>Фактический результат:</strong> @(string.IsNullOrEmpty(c.ActualResult) ? "—" : c.ActualResult)</p>
+            @if (c.ExecutedAt.HasValue)
+            {
+                <p class="mb-0 text-muted"><small>Выполнено: @c.ExecutedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</small></p>
+            }
+            <p class="mb-0 text-info mt-1">
+                <small>ℹ️ Результат установлен системой автоматически. Для перезапуска используйте кнопку «Перезапустить автотесты».</small>
+            </p>
+        </div>
+    </div>
+}
+
+@if (!Model.Cases.Any())
+{
+    <div class="alert alert-info">В этом разделе нет автотестов.</div>
+}

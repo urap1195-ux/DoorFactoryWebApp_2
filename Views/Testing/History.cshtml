@@ -1,0 +1,147 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.TestRun>
+@using DoorFactoryWebApp.Models.Entities
+
+@{
+    ViewData["Title"] = "История прогонов";
+    // Для подсчёта результатов по типам нужен справочник caseId → TestType
+    // Он передаётся через ViewBag.CaseTypes как Dictionary<int, TestType>
+    var caseTypes = ViewBag.CaseTypes as Dictionary<int, TestType> ?? new Dictionary<int, TestType>();
+}
+
+<h1>История прогонов тестирования</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">← К разделам</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Прогонов пока не было.</div>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Раздел</th>
+                <th>Начат</th>
+                <th>Статус</th>
+                <th>Ручные</th>
+                <th>Авто</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var run in Model)
+            {
+                var results = run.Results ?? new List<TestResult>();
+
+                var manualResults = results
+                    .Where(r => caseTypes.TryGetValue(r.TestCaseId, out var t) && t == TestType.Manual)
+                    .ToList();
+                var autoResults = results
+                    .Where(r => caseTypes.TryGetValue(r.TestCaseId, out var t) && t == TestType.Automatic)
+                    .ToList();
+
+                var mPassed = manualResults.Count(r => r.Status == TestResultStatus.Passed);
+                var mFailed = manualResults.Count(r => r.Status == TestResultStatus.Failed);
+                var mSkipped = manualResults.Count(r => r.Status == TestResultStatus.Skipped);
+
+                var aPassed = autoResults.Count(r => r.Status == TestResultStatus.Passed);
+                var aFailed = autoResults.Count(r => r.Status == TestResultStatus.Failed);
+                var aSkipped = autoResults.Count(r => r.Status == TestResultStatus.Skipped);
+
+                <tr>
+                    <td>@run.TestRunId</td>
+                    <td>@run.Category?.Icon @run.Category?.Name</td>
+                    <td>
+                        @run.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        @if (run.CompletedAt.HasValue)
+                        {
+                            <br />
+                            <small class="text-muted">завершён: @run.CompletedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small>
+                        }
+                    </td>
+                    <td>
+                        @if (run.Status == TestRunStatus.Completed)
+                        {
+                            <span class="badge bg-success">Завершён</span>
+                        }
+                        else if (run.Status == TestRunStatus.InProgress)
+                        {
+                            <span class="badge bg-warning text-dark">В процессе</span>
+                            <br />
+                            <small>
+                                @if (run.ManualCompletedAt.HasValue)
+                                {
+                                    <span class="text-success">✓ ручные</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">— ручные</span>
+                                }
+                                /
+                                @if (run.AutoCompletedAt.HasValue)
+                                {
+                                    <span class="text-success">✓ авто</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">— авто</span>
+                                }
+                            </small>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Прерван</span>
+                        }
+                    </td>
+                    <td>
+                        @if (manualResults.Any())
+                        {
+                            <span class="badge bg-success">✓ @mPassed</span>
+                            <span class="badge bg-danger">✗ @mFailed</span>
+                            <span class="badge bg-secondary">− @mSkipped</span>
+                            @if (run.ManualCompletedAt.HasValue)
+                            {
+                                <br />
+                                <small class="text-success">✓ завершена</small>
+                            }
+                        }
+                        else
+                        {
+                            <small class="text-muted">—</small>
+                        }
+                    </td>
+                    <td>
+                        @if (autoResults.Any())
+                        {
+                            <span class="badge bg-success">✓ @aPassed</span>
+                            <span class="badge bg-danger">✗ @aFailed</span>
+                            <span class="badge bg-secondary">− @aSkipped</span>
+                            @if (run.AutoCompletedAt.HasValue)
+                            {
+                                <br />
+                                <small class="text-success">✓ завершена</small>
+                            }
+                        }
+                        else
+                        {
+                            <small class="text-muted">—</small>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        <a asp-action="RunManualById" asp-route-runId="@run.TestRunId"
+                           class="btn btn-sm btn-outline-primary" title="Ручные тесты">📝</a>
+                        <a asp-action="RunAutoById" asp-route-runId="@run.TestRunId"
+                           class="btn btn-sm btn-outline-info" title="Автотесты">⚙️</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,81 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Client
+
+@{
+    ViewData["Title"] = "Удаление клиента";
+}
+
+<h1>Удаление клиента</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить этого клиента?</h4>
+    <p>Это действие необратимо.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ClientId)</dt>
+        <dd class="col-sm-9">@Model.ClientId</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FullName)</dt>
+        <dd class="col-sm-9">@Model.FullName</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Phone)</dt>
+        <dd class="col-sm-9">@Model.Phone</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Address)</dt>
+        <dd class="col-sm-9">@Model.Address</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ClientType)</dt>
+        <dd class="col-sm-9">
+            @switch (Model.ClientType)
+            {
+                case DoorFactoryWebApp.Models.Entities.ClientType.Individual:
+                    <span>Физическое лицо</span>
+                    break;
+                case DoorFactoryWebApp.Models.Entities.ClientType.LegalEntity:
+                    <span>Юридическое лицо</span>
+                    break;
+                case DoorFactoryWebApp.Models.Entities.ClientType.SoleProprietor:
+                    <span>Индивидуальный предприниматель</span>
+                    break;
+            }
+        </dd>
+
+        @if (Model.LegalEntityInfo != null)
+        {
+            <dt class="col-sm-3">ИНН</dt>
+            <dd class="col-sm-9">@Model.LegalEntityInfo.INN</dd>
+            <dt class="col-sm-3">КПП</dt>
+            <dd class="col-sm-9">@Model.LegalEntityInfo.KPP</dd>
+            <dt class="col-sm-3">ОГРН</dt>
+            <dd class="col-sm-9">@Model.LegalEntityInfo.OGRN</dd>
+            <dt class="col-sm-3">Юр. адрес</dt>
+            <dd class="col-sm-9">@Model.LegalEntityInfo.LegalAddress</dd>
+            <dt class="col-sm-3">Директор</dt>
+            <dd class="col-sm-9">@Model.LegalEntityInfo.DirectorName</dd>
+        }
+        else if (Model.SoleProprietorInfo != null)
+        {
+            <dt class="col-sm-3">ИНН</dt>
+            <dd class="col-sm-9">@Model.SoleProprietorInfo.INN</dd>
+            <dt class="col-sm-3">ОГРНИП</dt>
+            <dd class="col-sm-9">@Model.SoleProprietorInfo.OGRNIP</dd>
+            <dt class="col-sm-3">Адрес регистрации</dt>
+            <dd class="col-sm-9">@Model.SoleProprietorInfo.RegistrationAddress</dd>
+        }
+
+        <dt class="col-sm-3">Дата создания</dt>
+        <dd class="col-sm-9">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="ClientId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

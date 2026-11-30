@@ -1,0 +1,181 @@
+﻿@model DoorFactoryWebApp.Models.ViewModels.ClientCreateEditViewModel
+@using DoorFactoryWebApp.Models.Entities
+
+@{
+    ViewData["Title"] = "Редактирование клиента";
+}
+
+<h1>Редактирование клиента</h1>
+
+<partial name="_MessagePartial" />
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="ClientId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-4">
+        <!-- ЛЕВАЯ КОЛОНКА: Основные поля (60%) -->
+        <div class="col-md-7">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <strong>Основная информация</strong>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label d-block">Тип клиента</label>
+                        <div class="btn-group w-100" role="group" aria-label="Тип клиента">
+                            <input type="radio" asp-for="ClientType" id="typeIndividual"
+                                   value="@((int)ClientType.Individual)"
+                                   class="btn-check" autocomplete="off" />
+                            <label class="btn btn-outline-primary" for="typeIndividual">Физическое лицо</label>
+
+                            <input type="radio" asp-for="ClientType" id="typeLegal"
+                                   value="@((int)ClientType.LegalEntity)"
+                                   class="btn-check" autocomplete="off" />
+                            <label class="btn btn-outline-primary" for="typeLegal">Юридическое лицо</label>
+
+                            <input type="radio" asp-for="ClientType" id="typeSole"
+                                   value="@((int)ClientType.SoleProprietor)"
+                                   class="btn-check" autocomplete="off" />
+                            <label class="btn btn-outline-primary" for="typeSole">ИП</label>
+                        </div>
+                        <span asp-validation-for="ClientType" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА: Дополнительные реквизиты (40%) -->
+        <div class="col-md-5">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <strong>Дополнительная информация</strong>
+                </div>
+                <div class="card-body">
+                    <!-- Заглушка для физлица -->
+                    <div id="individualPlaceholder" style="display: none;">
+                        <p class="text-muted mb-0">Для физического лица дополнительные реквизиты не требуются.</p>
+                    </div>
+
+                    <!-- Общее поле ИНН (для юрлиц и ИП) -->
+                    <div id="innField" style="display: none;">
+                        <div class="mb-3">
+                            <label asp-for="INN" class="form-label"></label>
+                            <input asp-for="INN" class="form-control" />
+                            <span asp-validation-for="INN" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Блок для юридического лица -->
+                    <div id="legalEntityFields" style="display: none;">
+                        <h5 class="border-bottom pb-2 mb-3">Реквизиты юридического лица</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="KPP" class="form-label"></label>
+                            <input asp-for="KPP" class="form-control" />
+                            <span asp-validation-for="KPP" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="OGRN" class="form-label"></label>
+                            <input asp-for="OGRN" class="form-control" />
+                            <span asp-validation-for="OGRN" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="LegalAddress" class="form-label"></label>
+                            <input asp-for="LegalAddress" class="form-control" />
+                            <span asp-validation-for="LegalAddress" class="text-danger"></span>
+                        </div>
+                        <div class="mb-0">
+                            <label asp-for="DirectorName" class="form-label"></label>
+                            <input asp-for="DirectorName" class="form-control" />
+                            <span asp-validation-for="DirectorName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Блок для ИП -->
+                    <div id="soleProprietorFields" style="display: none;">
+                        <h5 class="border-bottom pb-2 mb-3">Реквизиты индивидуального предпринимателя</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="OGRNIP" class="form-label"></label>
+                            <input asp-for="OGRNIP" class="form-control" />
+                            <span asp-validation-for="OGRNIP" class="text-danger"></span>
+                        </div>
+                        <div class="mb-0">
+                            <label asp-for="RegistrationAddress" class="form-label"></label>
+                            <input asp-for="RegistrationAddress" class="form-control" />
+                            <span asp-validation-for="RegistrationAddress" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        $(document).ready(function () {
+            toggleFields();
+
+            $('input[name="ClientType"]').on('change', function () {
+                toggleFields();
+            });
+        });
+
+        function toggleFields() {
+            var val = $('input[name="ClientType"]:checked').val();
+            var individualVal = '@((int)ClientType.Individual)';
+            var legalVal = '@((int)ClientType.LegalEntity)';
+            var soleVal = '@((int)ClientType.SoleProprietor)';
+
+            // Скрываем все блоки
+            $('#individualPlaceholder').hide();
+            $('#innField').hide();
+            $('#legalEntityFields').hide();
+            $('#soleProprietorFields').hide();
+
+            if (val === legalVal) {
+                $('#innField').show();
+                $('#legalEntityFields').show();
+            } else if (val === soleVal) {
+                $('#innField').show();
+                $('#soleProprietorFields').show();
+            } else {
+                $('#individualPlaceholder').show();
+            }
+        }
+    </script>
+}

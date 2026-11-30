@@ -1,0 +1,75 @@
+﻿@model DoorFactoryWebApp.Models.ViewModels.PaginationViewModel
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Навигация по страницам">
+        <ul class="pagination justify-content-center mb-0">
+            <!-- Предыдущая -->
+            <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                @if (Model.HasPrevious)
+                {
+                    <a class="page-link" href="@BuildPageUrl(Model.Page - 1)">
+                        &laquo; Назад
+                    </a>
+                }
+                else
+                {
+                    <span class="page-link">&laquo; Назад</span>
+                }
+            </li>
+
+            <!-- Номера страниц -->
+            @foreach (var p in Model.GetPageRange())
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@BuildPageUrl(p)">@p</a>
+                </li>
+            }
+
+            <!-- Следующая -->
+            <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                @if (Model.HasNext)
+                {
+                    <a class="page-link" href="@BuildPageUrl(Model.Page + 1)">
+                        Вперёд &raquo;
+                    </a>
+                }
+                else
+                {
+                    <span class="page-link">Вперёд &raquo;</span>
+                }
+            </li>
+        </ul>
+    </nav>
+
+    <p class="text-muted text-center mt-2 mb-0">
+        <small>
+            Страница @Model.Page из @Model.TotalPages
+            (всего записей: @Model.TotalCount)
+        </small>
+    </p>
+}
+
+@functions {
+    private string BuildPageUrl(int page)
+    {
+        var query = new List<string> { $"page={page}" };
+
+        // Сохраняем pageSize
+        if (Model.PageSize > 0)
+            query.Add($"pageSize={Model.PageSize}");
+
+        // Сохраняем фильтры, если есть
+        foreach (var kvp in Model.QueryParams)
+        {
+            if (string.IsNullOrEmpty(kvp.Value)) continue;
+            if (kvp.Key == "page" || kvp.Key == "pageSize") continue;
+            query.Add($"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}");
+        }
+
+        var controller = Model.Controller ?? "";
+        var action = Model.Action;
+
+        return $"/{controller}/{action}?{string.Join("&", query)}";
+    }
+}

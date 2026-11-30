@@ -1,0 +1,123 @@
+﻿@model DoorFactoryWebApp.Models.Entities.MaterialVariant
+
+@{
+    ViewData["Title"] = "Редактирование материала";
+}
+
+<h1>Редактирование материала</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="MaterialVariantId" />
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- все поля такие же, как в Create -->
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Article" class="form-label"></label>
+                <input asp-for="Article" class="form-control" />
+                <span asp-validation-for="Article" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Specification" class="form-label"></label>
+                <input asp-for="Specification" class="form-control" />
+                <span asp-validation-for="Specification" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MaterialTypeId" class="form-label"></label>
+                <select asp-for="MaterialTypeId" class="form-select" asp-items="@(new SelectList(ViewBag.MaterialTypes, "MaterialTypeId", "Name"))">
+                    <option value="">-- Выберите тип --</option>
+                </select>
+                <span asp-validation-for="MaterialTypeId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StockQuantity" class="form-label"></label>
+                <input asp-for="StockQuantity" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="StockQuantity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TotalCost" class="form-label"></label>
+                <input asp-for="TotalCost" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="TotalCost" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MinStockQuantity" class="form-label"></label>
+                <input asp-for="MinStockQuantity" class="form-control" type="number" />
+                <span asp-validation-for="MinStockQuantity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SupplierId" class="form-label"></label>
+                <select asp-for="SupplierId" class="form-select" asp-items="@(new SelectList(ViewBag.Suppliers, "SupplierId", "Name"))">
+                    <option value="">-- Не указан --</option>
+                </select>
+                <span asp-validation-for="SupplierId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ManufacturerId" class="form-label"></label>
+                <select asp-for="ManufacturerId" class="form-select" asp-items="@(new SelectList(ViewBag.Manufacturers, "ManufacturerId", "Name"))">
+                    <option value="">-- Не указан --</option>
+                </select>
+                <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="WarehouseSectionId" class="form-label"></label>
+                <select asp-for="WarehouseSectionId" class="form-select" asp-items="@(new SelectList(ViewBag.WarehouseSections, "WarehouseSectionId", "Name"))">
+                    <option value="">-- Не указана --</option>
+                </select>
+                <span asp-validation-for="WarehouseSectionId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StorageLocation" class="form-label"></label>
+                <input asp-for="StorageLocation" class="form-control" />
+                <span asp-validation-for="StorageLocation" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PropertiesJson" class="form-label"></label>
+                <textarea asp-for="PropertiesJson" class="form-control" rows="3" placeholder='{"Размер": "120x60", "Толщина": "16мм"}'></textarea>
+                <span asp-validation-for="PropertiesJson" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

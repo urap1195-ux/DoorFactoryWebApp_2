@@ -1,0 +1,47 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.Account>
+
+@{
+    ViewData["Title"] = "Учётные записи";
+}
+
+<h1>Учётные записи</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <a asp-action="Create" class="btn btn-primary">Создать учётную запись</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную страницу</a>
+</div>
+
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Логин</th>
+            <th>Сотрудник</th>
+            <th>Роль</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.AccountId</td>
+                <td>@item.Username</td>
+                <td>@item.Employee?.FullName</td>
+                <td>@item.Role?.Name</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.AccountId" class="btn btn-sm btn-warning">Изменить</a>
+                    <a asp-action="Delete" asp-route-id="@item.AccountId" class="btn btn-sm btn-danger">Удалить</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Учётных записей нет. Создайте первую!</div>
+}

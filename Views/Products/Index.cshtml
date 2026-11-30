@@ -1,0 +1,66 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.Product>
+@{
+    var roleName = ViewBag.RoleName as string;
+    var canEdit = roleName == "Admin" || roleName == "KommercialDirector";
+}
+
+@{
+    ViewData["Title"] = "Продукция";
+}
+
+<h1>Продукция</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    @if (canEdit)
+    {
+        <a asp-action="Create" class="btn btn-primary">Создать продукт</a>
+    }
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную страницу</a>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100">
+                @if (!string.IsNullOrEmpty(item.ImagePath))
+                {
+                    <div class="card-img-top d-flex align-items-center justify-content-center" style="height: 200px; overflow: hidden;">
+                        <img src="@item.ImagePath" alt="@item.Name" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+                    </div>
+                }
+                else
+                {
+                    <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 200px;">
+                        <span class="text-muted">Нет изображения</span>
+                    </div>
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@item.Name</h5>
+                    <p class="card-text">
+                        <strong>Артикул:</strong> @item.Article<br />
+                        <strong>Категория:</strong> @item.Category?.Name<br />
+                        <strong>Тип:</strong> @item.Type?.Name<br />
+                        <strong>Цена:</strong> @item.Price.ToString("0.00") руб.<br />
+                        <strong>Активен:</strong> @(item.IsActive ? "Да" : "Нет")
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-info">Детали</a>
+                    @if (canEdit)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-warning">Изменить</a>
+                        <a asp-action="Delete" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-danger">Удалить</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Продукция отсутствует. Создайте первую!</div>
+}

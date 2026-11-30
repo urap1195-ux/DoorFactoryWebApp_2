@@ -1,0 +1,109 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.MaterialCategory>
+@using DoorFactoryWebApp.Models.ViewModels
+
+@{
+    var roleName = ViewBag.RoleName as string;
+    var canEdit = roleName == "Admin" || roleName == "SupplierManager";
+
+    var searchTerm = ViewBag.SearchTerm as string;
+    var pagination = ViewBag.Pagination as PaginationViewModel;
+    var hasFilters = !string.IsNullOrWhiteSpace(searchTerm);
+}
+
+@{
+    ViewData["Title"] = "Категории материалов";
+}
+
+<h1>Категории материалов</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <div>
+        @if (canEdit)
+        {
+            <a asp-action="Create" class="btn btn-primary">Добавить категорию сырья</a>
+        }
+        <a asp-action="ExportCsv"
+           asp-route-searchTerm="@searchTerm"
+           class="btn btn-success ms-1">
+            ⬇ Экспорт в CSV
+        </a>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную страницу</a>
+</div>
+
+<!-- ФИЛЬТР -->
+<div class="card mb-3">
+    <div class="card-header"><strong>Поиск</strong></div>
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <input type="text" name="searchTerm" value="@searchTerm"
+                           class="form-control" placeholder="Название или описание категории..." />
+                </div>
+                <div class="col-md-4 d-flex">
+                    <button type="submit" class="btn btn-primary me-2">Применить</button>
+                    @if (hasFilters)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ТАБЛИЦА -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @if (hasFilters)
+        {
+            <span>По заданным фильтрам ничего не найдено. <a asp-action="Index">Сбросить</a></span>
+        }
+        else
+        {
+            <span>Категории отсутствуют. Добавьте первую!</span>
+        }
+    </div>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Описание</th>
+                @if (canEdit)
+                {
+                    <th>Действия</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.MaterialCategoryId</td>
+                    <td>@item.Name</td>
+                    <td>@(string.IsNullOrEmpty(item.Description) ? "—" : item.Description)</td>
+                    <td>
+                        @if (canEdit)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.MaterialCategoryId" class="btn btn-sm btn-outline-warning">Изменить</a>
+                            <a asp-action="Delete" asp-route-id="@item.MaterialCategoryId" class="btn btn-sm btn-outline-danger">Удалить</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (pagination != null)
+    {
+        <partial name="_Pagination" model="pagination" />
+    }
+}

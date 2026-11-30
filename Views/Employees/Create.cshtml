@@ -1,0 +1,145 @@
+﻿@model DoorFactoryWebApp.Models.ViewModels.EmployeeCreateEditViewModel
+
+@{
+    ViewData["Title"] = "Добавление сотрудника";
+}
+
+<h1>Добавление сотрудника</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Position" class="form-label"></label>
+                <input asp-for="Position" class="form-control" />
+                <span asp-validation-for="Position" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HireDate" class="form-label"></label>
+                <input asp-for="HireDate" class="form-control" type="date" />
+                <span asp-validation-for="HireDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <hr />
+            <h5>Документы</h5>
+
+            <div class="mb-3">
+                <label asp-for="PassportSeries" class="form-label"></label>
+                <input asp-for="PassportSeries" class="form-control" />
+                <span asp-validation-for="PassportSeries" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PassportNumber" class="form-label"></label>
+                <input asp-for="PassportNumber" class="form-control" />
+                <span asp-validation-for="PassportNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PassportIssuedBy" class="form-label"></label>
+                <input asp-for="PassportIssuedBy" class="form-control" />
+                <span asp-validation-for="PassportIssuedBy" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PassportIssueDate" class="form-label"></label>
+                <input asp-for="PassportIssueDate" class="form-control" type="date" />
+                <span asp-validation-for="PassportIssueDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PassportDepartmentCode" class="form-label"></label>
+                <input asp-for="PassportDepartmentCode" class="form-control" />
+                <span asp-validation-for="PassportDepartmentCode" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="INN" class="form-label"></label>
+                <input asp-for="INN" class="form-control" />
+                <span asp-validation-for="INN" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SNILS" class="form-label"></label>
+                <input asp-for="SNILS" class="form-control" />
+                <span asp-validation-for="SNILS" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BirthDate" class="form-label"></label>
+                <input asp-for="BirthDate" class="form-control" type="date" />
+                <span asp-validation-for="BirthDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BirthPlace" class="form-label"></label>
+                <input asp-for="BirthPlace" class="form-control" />
+                <span asp-validation-for="BirthPlace" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RegistrationAddress" class="form-label"></label>
+                <input asp-for="RegistrationAddress" class="form-control" />
+                <span asp-validation-for="RegistrationAddress" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Citizenship" class="form-label"></label>
+                <input asp-for="Citizenship" class="form-control" />
+                <span asp-validation-for="Citizenship" class="text-danger"></span>
+            </div>
+
+            @if (ViewBag.IsAdmin == true)
+            {
+                <hr />
+                <h5>Доступ к системе</h5>
+                <div class="mb-3">
+                    <label asp-for="RoleId" class="form-label"></label>
+                    <select asp-for="RoleId" class="form-select" asp-items="@(new SelectList(ViewBag.Roles, "RoleId", "Name"))">
+                        <option value="">-- Не указана --</option>
+                    </select>
+                    <span asp-validation-for="RoleId" class="text-danger"></span>
+                    <small class="text-muted">Выберите роль, чтобы сотрудник мог входить в систему.</small>
+                </div>
+            }
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

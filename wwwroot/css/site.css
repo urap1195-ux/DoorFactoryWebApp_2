@@ -1,0 +1,39 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* ============================================================
+   Кастомный контейнер страницы — растягивается на всю ширину,
+   но с отступами 30px слева и справа (вместо стандартных 12px)
+   ============================================================ */
+.app-page-container {
+    padding-left: 40px;
+    padding-right: 40px;
+}
+
+/* На мобильных — уменьшаем отступы, чтобы контент не сжимался */
+@media (max-width: 768px) {
+    .app-page-container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}

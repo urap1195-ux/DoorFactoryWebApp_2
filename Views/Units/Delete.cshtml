@@ -1,0 +1,36 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Unit
+
+@{
+    ViewData["Title"] = "Удаление единицы измерения";
+}
+
+<h1>Удаление единицы измерения</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить эту единицу измерения?</h4>
+    <p>Если она используется в материалах, удаление будет невозможно.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UnitId)</dt>
+        <dd class="col-sm-9">@Model.UnitId</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ShortName)</dt>
+        <dd class="col-sm-9">@Model.ShortName</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="UnitId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

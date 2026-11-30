@@ -1,0 +1,116 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Client
+@using DoorFactoryWebApp.Models.Entities
+
+@{
+    ViewData["Title"] = "Детали клиента";
+}
+
+<h1>Детали клиента</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="row g-4">
+    <!-- ЛЕВАЯ КОЛОНКА: основная информация (60%) -->
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-header bg-light">
+                <strong>Основная информация</strong>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">ID клиента</dt>
+                    <dd class="col-sm-8">@Model.ClientId</dd>
+
+                    <dt class="col-sm-4">ФИО / Наименование</dt>
+                    <dd class="col-sm-8">@Model.FullName</dd>
+
+                    <dt class="col-sm-4">Телефон</dt>
+                    <dd class="col-sm-8">@Model.Phone</dd>
+
+                    <dt class="col-sm-4">Электронная почта</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Email) ? "—" : Model.Email)</dd>
+
+                    <dt class="col-sm-4">Адрес</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Address) ? "—" : Model.Address)</dd>
+
+                    <dt class="col-sm-4">Тип клиента</dt>
+                    <dd class="col-sm-8">
+                        @switch (Model.ClientType)
+                        {
+                            case ClientType.Individual:
+                                <span class="badge bg-secondary">Физическое лицо</span>
+                                break;
+                            case ClientType.LegalEntity:
+                                <span class="badge bg-primary">Юридическое лицо</span>
+                                break;
+                            case ClientType.SoleProprietor:
+                                <span class="badge bg-info text-dark">Индивидуальный предприниматель</span>
+                                break;
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Дата создания</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА: реквизиты (40%) -->
+    <div class="col-md-5">
+        <div class="card h-100">
+            <div class="card-header bg-light">
+                <strong>Дополнительная информация</strong>
+            </div>
+            <div class="card-body">
+                @if (Model.LegalEntityInfo != null)
+                {
+                    <h5 class="border-bottom pb-2 mb-3">Реквизиты юридического лица</h5>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">ИНН</dt>
+                        <dd class="col-sm-7">@Model.LegalEntityInfo.INN</dd>
+
+                        <dt class="col-sm-5">КПП</dt>
+                        <dd class="col-sm-7">@Model.LegalEntityInfo.KPP</dd>
+
+                        <dt class="col-sm-5">ОГРН</dt>
+                        <dd class="col-sm-7">@Model.LegalEntityInfo.OGRN</dd>
+
+                        <dt class="col-sm-5">Юридический адрес</dt>
+                        <dd class="col-sm-7">@Model.LegalEntityInfo.LegalAddress</dd>
+
+                        <dt class="col-sm-5">Директор</dt>
+                        <dd class="col-sm-7">
+                            @(string.IsNullOrEmpty(Model.LegalEntityInfo.DirectorName) ? "—" : Model.LegalEntityInfo.DirectorName)
+                        </dd>
+                    </dl>
+                }
+                else if (Model.SoleProprietorInfo != null)
+                {
+                    <h5 class="border-bottom pb-2 mb-3">Реквизиты индивидуального предпринимателя</h5>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">ИНН</dt>
+                        <dd class="col-sm-7">@Model.SoleProprietorInfo.INN</dd>
+
+                        <dt class="col-sm-5">ОГРНИП</dt>
+                        <dd class="col-sm-7">@Model.SoleProprietorInfo.OGRNIP</dd>
+
+                        <dt class="col-sm-5">Адрес регистрации</dt>
+                        <dd class="col-sm-7">@Model.SoleProprietorInfo.RegistrationAddress</dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Для данного типа клиента дополнительные реквизиты не требуются.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- КНОПКИ -->
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.ClientId" class="btn btn-warning">Изменить</a>
+    <a asp-action="Delete" asp-route-id="@Model.ClientId" class="btn btn-danger">Удалить</a>
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>

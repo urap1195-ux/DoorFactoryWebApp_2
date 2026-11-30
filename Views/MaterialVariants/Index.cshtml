@@ -1,0 +1,202 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.Entities.MaterialVariant>
+@using DoorFactoryWebApp.Models.Entities
+@using DoorFactoryWebApp.Models.ViewModels
+
+@{
+    var roleName = ViewBag.RoleName as string;
+    var canEdit = roleName == "Admin" || roleName == "SupplierManager" || roleName == "MaterialStorekeeper";
+
+    var materialTypes = ViewBag.MaterialTypes as IEnumerable<MaterialType> ?? Enumerable.Empty<MaterialType>();
+    var suppliers = ViewBag.Suppliers as IEnumerable<Supplier> ?? Enumerable.Empty<Supplier>();
+    var manufacturers = ViewBag.Manufacturers as IEnumerable<Manufacturer> ?? Enumerable.Empty<Manufacturer>();
+    var sections = ViewBag.WarehouseSections as IEnumerable<WarehouseSection> ?? Enumerable.Empty<WarehouseSection>();
+
+    var searchTerm = ViewBag.SearchTerm as string;
+    var selectedMaterialTypeId = ViewBag.SelectedMaterialTypeId as int?;
+    var selectedSupplierId = ViewBag.SelectedSupplierId as int?;
+    var selectedManufacturerId = ViewBag.SelectedManufacturerId as int?;
+    var selectedWarehouseSectionId = ViewBag.SelectedWarehouseSectionId as int?;
+
+    var pagination = ViewBag.Pagination as PaginationViewModel;
+
+    var hasFilters = !string.IsNullOrWhiteSpace(searchTerm)
+                     || (selectedMaterialTypeId.HasValue && selectedMaterialTypeId > 0)
+                     || (selectedSupplierId.HasValue && selectedSupplierId > 0)
+                     || (selectedManufacturerId.HasValue && selectedManufacturerId > 0)
+                     || (selectedWarehouseSectionId.HasValue && selectedWarehouseSectionId > 0);
+}
+
+@{
+    ViewData["Title"] = "Материалы";
+}
+
+<h1>Материалы</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <div>
+        <a asp-action="Create" class="btn btn-primary">Добавить материал</a>
+        <a asp-action="ExportCsv"
+           asp-route-searchTerm="@searchTerm"
+           asp-route-materialTypeId="@selectedMaterialTypeId"
+           asp-route-supplierId="@selectedSupplierId"
+           asp-route-manufacturerId="@selectedManufacturerId"
+           asp-route-warehouseSectionId="@selectedWarehouseSectionId"
+           class="btn btn-success ms-1">
+            ⬇ Экспорт в CSV
+        </a>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную страницу</a>
+</div>
+
+<!-- ФИЛЬТРЫ -->
+<div class="card mb-3">
+    <div class="card-header"><strong>Фильтры</strong></div>
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Поиск</label>
+                    <input type="text" name="searchTerm" value="@searchTerm"
+                           class="form-control" placeholder="Название, артикул, характеристики..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Тип материала</label>
+                    <select name="materialTypeId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var t in materialTypes)
+                        {
+                            if (selectedMaterialTypeId == t.MaterialTypeId)
+                            {
+                                <option value="@t.MaterialTypeId" selected>@t.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@t.MaterialTypeId">@t.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Поставщик</label>
+                    <select name="supplierId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var s in suppliers)
+                        {
+                            if (selectedSupplierId == s.SupplierId)
+                            {
+                                <option value="@s.SupplierId" selected>@s.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@s.SupplierId">@s.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Изготовитель</label>
+                    <select name="manufacturerId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var m in manufacturers)
+                        {
+                            if (selectedManufacturerId == m.ManufacturerId)
+                            {
+                                <option value="@m.ManufacturerId" selected>@m.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@m.ManufacturerId">@m.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Секция склада</label>
+                    <select name="warehouseSectionId" class="form-select">
+                        <option value="">-- Все --</option>
+                        @foreach (var sec in sections)
+                        {
+                            if (selectedWarehouseSectionId == sec.WarehouseSectionId)
+                            {
+                                <option value="@sec.WarehouseSectionId" selected>@sec.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@sec.WarehouseSectionId">@sec.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-12 d-flex">
+                    <button type="submit" class="btn btn-primary me-2">Применить</button>
+                    @if (hasFilters)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ТАБЛИЦА -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @if (hasFilters)
+        {
+            <span>По заданным фильтрам ничего не найдено. <a asp-action="Index">Сбросить фильтры</a></span>
+        }
+        else
+        {
+            <span>Материалы отсутствуют. Добавьте первый!</span>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Артикул</th>
+                    <th>Характеристики</th>
+                    <th>Тип</th>
+                    <th>Изготовитель</th>
+                    <th>Поставщик</th>
+                    <th class="text-end">Остаток</th>
+                    <th class="text-end">Общая стоимость</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@(string.IsNullOrEmpty(item.Article) ? "—" : item.Article)</td>
+                        <td>@(string.IsNullOrEmpty(item.Specification) ? "—" : item.Specification)</td>
+                        <td>@(item.MaterialType?.Name ?? "—")</td>
+                        <td>@(item.Manufacturer?.Name ?? "—")</td>
+                        <td>@(item.Supplier?.Name ?? "—")</td>
+                        <td class="text-end">@item.StockQuantity.ToString("N2")</td>
+                        <td class="text-end">@item.TotalCost.ToString("N2")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.MaterialVariantId" class="btn btn-sm btn-outline-info">Детали</a>
+                            <a asp-action="Edit" asp-route-id="@item.MaterialVariantId" class="btn btn-sm btn-outline-warning">Изменить</a>
+                            <a asp-action="Delete" asp-route-id="@item.MaterialVariantId" class="btn btn-sm btn-outline-danger">Удалить</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (pagination != null)
+    {
+        <partial name="_Pagination" model="pagination" />
+    }
+}

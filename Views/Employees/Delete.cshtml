@@ -1,0 +1,74 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Employee
+
+@{
+    ViewData["Title"] = "Удаление сотрудника";
+}
+
+<h1>Удаление сотрудника</h1>
+
+<partial name="_MessagePartial" />
+
+<div class="alert alert-danger">
+    <h4>Вы уверены, что хотите удалить этого сотрудника?</h4>
+    <p>Если у сотрудника есть роль, то удалить запись невозможно. Сначала снимите роль с сотрудника</p>
+    <p>Это действие необратимо.</p>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.EmployeeId</dd>
+
+        <dt class="col-sm-3">ФИО</dt>
+        <dd class="col-sm-9">@Model.FullName</dd>
+
+        <dt class="col-sm-3">Должность</dt>
+        <dd class="col-sm-9">@Model.Position</dd>
+
+        <dt class="col-sm-3">Телефон</dt>
+        <dd class="col-sm-9">@Model.Phone</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Дата найма</dt>
+        <dd class="col-sm-9">@Model.HireDate.ToString("dd.MM.yyyy")</dd>
+
+        <dt class="col-sm-3">Активен</dt>
+        <dd class="col-sm-9">@(Model.IsActive ? "Да" : "Нет")</dd>
+
+        @if (Model.PersonalInfo != null)
+        {
+            <hr />
+            <h5>Личная информация</h5>
+            <dt class="col-sm-3">Серия паспорта</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.PassportSeries</dd>
+            <dt class="col-sm-3">Номер паспорта</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.PassportNumber</dd>
+            <dt class="col-sm-3">Кем выдан</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.PassportIssuedBy</dd>
+            <dt class="col-sm-3">Дата выдачи</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.PassportIssueDate?.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-3">Код подразделения</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.PassportDepartmentCode</dd>
+            <dt class="col-sm-3">ИНН</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.INN</dd>
+            <dt class="col-sm-3">СНИЛС</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.SNILS</dd>
+            <dt class="col-sm-3">Дата рождения</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.BirthDate?.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-3">Место рождения</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.BirthPlace</dd>
+            <dt class="col-sm-3">Адрес регистрации</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.RegistrationAddress</dd>
+            <dt class="col-sm-3">Гражданство</dt>
+            <dd class="col-sm-9">@Model.PersonalInfo.Citizenship</dd>
+        }
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="EmployeeId" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

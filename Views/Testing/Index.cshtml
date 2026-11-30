@@ -1,0 +1,118 @@
+﻿@model IEnumerable<DoorFactoryWebApp.Models.ViewModels.TestCategoryCardViewModel>
+
+@{
+    ViewData["Title"] = "Тестирование";
+}
+
+<h1>Тестирование системы</h1>
+<p class="lead">Выберите раздел и тип тестов. Ручные и автоматические тесты можно проходить независимо.</p>
+
+<partial name="_MessagePartial" />
+
+<div class="d-flex justify-content-between align-content-center mb-3">
+    <div>
+        <a asp-action="History" class="btn btn-outline-secondary">История прогонов</a>
+        <a asp-action="Report" class="btn btn-outline-success">Сводный отчёт</a>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">На главную</a>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    @foreach (var card in Model)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">@card.Icon @card.Name</h5>
+                    <span class="badge bg-light text-dark" title="Всего кейсов">@card.TotalCases</span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p class="card-text small text-muted">@card.Description</p>
+
+                    @if (card.HasActiveRun)
+                    {
+                        <div class="alert alert-warning py-2 px-2 mb-2">
+                            <small class="d-block mb-1">
+                                <strong>Активный прогон</strong>
+                                <span class="text-muted">— начат @card.ActiveRunStartedAt?.ToLocalTime().ToString("dd.MM HH:mm")</span>
+                            </small>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small>
+                                    Ручные:
+                                    <strong>@card.ActiveManualSaved / @card.TotalManualCases</strong>
+                                    @if (card.ActiveManualCompleted)
+                                    {
+                                        <span class="badge bg-success ms-1">✓ Завершена</span>
+                                    }
+                                </small>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small>
+                                    Авто:
+                                    <strong>@card.ActiveAutoSaved / @card.TotalAutoCases</strong>
+                                    @if (card.ActiveAutoCompleted)
+                                    {
+                                        <span class="badge bg-success ms-1">✓ Завершена</span>
+                                    }
+                                </small>
+                            </div>
+                        </div>
+                    }
+
+                    @if (card.HasHistory)
+                    {
+                        <div class="mb-2">
+                            <small class="text-muted d-block mb-1">
+                                Последний прогон (@card.LastCompletedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")):
+                            </small>
+                            <div class="small">
+                                <span class="text-muted">Ручные:</span>
+                                <span class="badge bg-success">✓ @card.LastManualPassed</span>
+                                <span class="badge bg-danger">✗ @card.LastManualFailed</span>
+                                <span class="badge bg-secondary">− @card.LastManualSkipped</span>
+                            </div>
+                            <div class="small mt-1">
+                                <span class="text-muted">Авто:</span>
+                                <span class="badge bg-success">✓ @card.LastAutoPassed</span>
+                                <span class="badge bg-danger">✗ @card.LastAutoFailed</span>
+                                <span class="badge bg-secondary">− @card.LastAutoSkipped</span>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mt-auto">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a asp-action="RunManual" asp-route-categoryId="@card.TestCategoryId"
+                                   class="btn btn-primary w-100"
+                                   title="Пройти ручные тесты (@card.TotalManualCases)">
+                                    📝 Ручные
+                                    @if (card.HasActiveRun && card.ActiveManualSaved > 0)
+                                    {
+                                        <span class="badge bg-light text-dark ms-1">@card.ActiveManualSaved</span>
+                                    }
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a asp-action="RunAuto" asp-route-categoryId="@card.TestCategoryId"
+                                   class="btn btn-info text-white w-100"
+                                   title="Пройти автотесты (@card.TotalAutoCases)">
+                                    ⚙️ Авто
+                                    @if (card.HasActiveRun && card.ActiveAutoSaved > 0)
+                                    {
+                                        <span class="badge bg-light text-dark ms-1">@card.ActiveAutoSaved</span>
+                                    }
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Разделы тестирования не найдены. Проверьте, что сидер выполнился.</div>
+}

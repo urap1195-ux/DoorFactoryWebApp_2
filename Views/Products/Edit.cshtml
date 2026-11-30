@@ -1,0 +1,189 @@
+﻿@model DoorFactoryWebApp.Models.Entities.Product
+
+@{
+    ViewData["Title"] = "Редактирование продукта";
+}
+
+<h1>Редактирование продукта</h1>
+
+<partial name="_MessagePartial" />
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <h5>Ошибки валидации:</h5>
+        <ul>
+            @foreach (var key in ViewData.ModelState.Keys)
+            {
+                foreach (var error in ViewData.ModelState[key].Errors)
+                {
+                    <li><strong>@key:</strong> @error.ErrorMessage</li>
+                }
+            }
+        </ul>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- ОСНОВНАЯ ФОРМА РЕДАКТИРОВАНИЯ -->
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+            <input type="hidden" asp-for="ProductId" />
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Article" class="form-label"></label>
+                <input asp-for="Article" class="form-control" />
+                <span asp-validation-for="Article" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProductCategoryId" class="form-label"></label>
+                <select asp-for="ProductCategoryId" class="form-select" asp-items="@(new SelectList(ViewBag.Categories, "ProductCategoryId", "Name"))">
+                    <option value="">-- Выберите категорию --</option>
+                </select>
+                <span asp-validation-for="ProductCategoryId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProductTypeId" class="form-label"></label>
+                <select asp-for="ProductTypeId" class="form-select" asp-items="@(new SelectList(ViewBag.Types, "ProductTypeId", "Name"))">
+                    <option value="">-- Выберите тип --</option>
+                </select>
+                <span asp-validation-for="ProductTypeId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UnitId" class="form-label"></label>
+                <select asp-for="UnitId" class="form-select" asp-items="@(new SelectList(ViewBag.Units, "UnitId", "Name"))">
+                    <option value="">-- Выберите единицу --</option>
+                </select>
+                <span asp-validation-for="UnitId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Width" class="form-label"></label>
+                <input asp-for="Width" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Width" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Height" class="form-label"></label>
+                <input asp-for="Height" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Height" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Depth" class="form-label"></label>
+                <input asp-for="Depth" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Depth" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ParametersJson" class="form-label"></label>
+                <textarea asp-for="ParametersJson" class="form-control" rows="3" placeholder='{"Цвет": "Белый", "Покрытие": "Эмаль"}'></textarea>
+                <span asp-validation-for="ParametersJson" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <!-- Блок для изображения -->
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <div class="mb-3">
+                    <label class="form-label">Текущее изображение</label>
+                    <div>
+                        <img src="@Model.ImagePath" alt="Изображение продукта" style="max-height: 150px;" />
+                    </div>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label for="imageFile" class="form-label">Заменить изображение</label>
+                <input type="file" id="imageFile" name="imageFile" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                <small class="text-muted">Допустимые форматы: jpg, jpeg, png, gif, webp (до 5 МБ)</small>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" id="deleteImage" name="deleteImage" value="true" />
+                <label for="deleteImage" class="form-check-label">Удалить текущее изображение</label>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            </div>
+        </form>
+
+        <!-- БЛОК МАТЕРИАЛОВ (ВНЕ ОСНОВНОЙ ФОРМЫ) -->
+        <hr />        
+        <h4>Состав продукции</h4>
+        @if (ViewBag.ProductMaterials != null && ((IEnumerable<object>)ViewBag.ProductMaterials).Any())
+        {
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Материал</th>
+                        <th>Количество</th>
+                        <th>Примечание</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in ViewBag.ProductMaterials)
+                    {
+                        <tr>
+                            <td>@item.MaterialVariant?.Name</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Note</td>
+                            <td>
+                                <form asp-action="RemoveMaterial" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@Model.ProductId" />
+                                    <input type="hidden" name="productMaterialId" value="@item.ProductMaterialId" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>Материалы не добавлены.</p>
+        }
+        <div class="mb-3">
+            <a asp-action="AddMaterial" asp-route-productId="@Model.ProductId" class="btn btn-sm btn-success">Добавить материал</a>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
