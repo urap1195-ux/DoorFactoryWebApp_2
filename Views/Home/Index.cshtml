@@ -12,7 +12,7 @@
             if (roleName == r) return true;
         return false;
     }
-
+    // Перед началом работы
     // Флаги видимости разделов — если раздел пуст для роли, он не рендерится целиком
     var showSystem    = Has("Admin");
     var showClients   = Has("Admin", "ClientManager", "KommercialDirector", "SalesManager", "SupplierManager");
